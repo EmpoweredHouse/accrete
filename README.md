@@ -93,15 +93,15 @@ Three layers of decisions, version-controlled alongside your code:
 
 ```
 .decisions/
-├── 📋 strategy/
+├── 📋 sdr/
 │   ├── 001-vision-statement.md
 │   ├── 002-competitive-positioning.md
 │   └── 003-go-to-market-approach.md
-├── 📦 product/
+├── 📦 pdr/
 │   ├── 001-freemium-pricing-model.md
 │   ├── 002-mobile-first-approach.md
 │   └── 003-target-persona-definition.md
-└── 🏗️ architecture/
+└── 🏗️ adr/
     ├── 001-use-postgresql-over-mongodb.md
     ├── 002-event-sourcing-for-audit-trail.md
     └── 003-monorepo-structure.md
@@ -133,6 +133,65 @@ context_injection:
 /accrete.query      →  Search decision history with natural language
 ```
 
+### 📝 Decision Templates
+
+The CLI creates decision records using built-in templates:
+
+```bash
+# Create decisions via CLI (recommended)
+npx accrete decide --type adr "Use PostgreSQL for primary database"
+npx accrete decide --type pdr "Mobile-first approach"
+npx accrete decide --type sdr "Open source strategy"
+```
+
+Each template includes:
+- **YAML frontmatter** for AI parsing (type, status, date, authors, tags)
+- **Guided sections** with prompts for context, decision, consequences
+- **Validation checklist** to ensure completeness
+
+Templates are bundled with the tool in [`templates/`](templates/) and used by the CLI during record creation.
+
+---
+
+## Architecture
+
+Accrete follows a **local-first** philosophy. No cloud dependencies, no subscriptions—everything runs on your machine.
+
+```
+┌──────────────────────────────┐     ┌──────────────────────────┐
+│     AI Coding Assistants     │     │   accrete-web (React)    │
+│ (Claude Code, Cursor, etc.)  │     │   Decision Dashboard     │
+└──────────────┬───────────────┘     └────────────┬─────────────┘
+               │ MCP Protocol                     │ HTTP/WS
+               └──────────────┬───────────────────┘
+                              ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                    accrete-server (FastAPI)                     │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
+│  │  Context    │  │   Search    │  │   Decision Lifecycle    │  │
+│  │  Injection  │  │  (Hybrid)   │  │   Create/Supersede      │  │
+│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+└───────────────────────────┬─────────────────────────────────────┘
+                            │
+        ┌───────────────────┴───────────────────┐
+        ▼                                       ▼
+┌───────────────────┐               ┌───────────────────────────┐
+│  ChromaDB (Local) │     sync      │   .decisions/ (Git)       │
+│  Vector Index     │ ◄───────────► │   Source of Truth         │
+│  .accrete/chroma/ │               │   sdr/ pdr/ adr/          │
+└───────────────────┘               └───────────────────────────┘
+```
+
+### Why ChromaDB?
+
+| Requirement        | ChromaDB                      | Cloud Alternatives            |
+| ------------------ | ----------------------------- | ----------------------------- |
+| 🔒 **Privacy**     | Data never leaves your machine| Requires data upload          |
+| 💰 **Cost**        | Free, forever                 | Usage-based pricing           |
+| 📡 **Offline**     | Full functionality            | Requires internet             |
+| 🚀 **Setup**       | `pip install chromadb`        | API keys, accounts, config    |
+| 🔄 **Portability** | Rebuilds from git on clone    | Separate sync/migration       |
+
 ---
 
 ## Features
@@ -140,11 +199,26 @@ context_injection:
 | Feature                    | Description                                   |
 | -------------------------- | --------------------------------------------- |
 | 📝 **Decision Templates**   | ADRs, PDRs, SDRs with consistent structure    |
-| 🔍 **Context Injection**    | Automatically surface relevant decisions      |
+| 🔍 **Hybrid Search**        | Semantic + keyword search with reranking      |
 | 🔄 **Decision Lifecycle**   | Proposed → Accepted → Deprecated → Superseded |
 | 🌳 **Repository-Native**    | No external services, everything in git       |
 | 🤖 **AI-First**             | Structured for machines, readable for humans  |
-| 🔗 **Spec-Kit Integration** | Works with existing spec-driven workflows     |
+| 🔌 **MCP Integration**      | Native Claude Code support via MCP protocol   |
+
+---
+
+## Design Philosophy
+
+Learned from production AI knowledge systems:
+
+| Principle | Implementation |
+| --------- | -------------- |
+| **Git = Source of Truth** | ChromaDB is a cache that rebuilds from `.decisions/`. No sync issues, no migrations. |
+| **Hybrid Search** | Combine semantic (meaning) + keyword (exact) + reranking for best results |
+| **Layered Context** | Strategy → Product → Architecture hierarchy enables smart relevance |
+| **Lazy Initialization** | Index builds on-demand, not at startup. Fast `git clone`, fast first run. |
+| **Graceful Degradation** | Works without ChromaDB (pattern matching), better with it (semantic search) |
+| **Lightweight MCP** | HTTP-based protocol server, not heavy dependencies. ~50MB not ~1.6GB. |
 
 ---
 
@@ -165,39 +239,52 @@ context_injection:
 
 ## Requirements
 
-| Requirement  | Version                         |
-| ------------ | ------------------------------- |
-| Node.js      | ≥18.0.0                         |
-| Git          | Any recent version              |
-| AI Assistant | Claude, GPT, Gemini, or any LLM |
+| Requirement  | Version                         | Purpose                        |
+| ------------ | ------------------------------- | ------------------------------ |
+| Node.js      | ≥18.0.0                         | CLI and tooling                |
+| Python       | ≥3.9                            | ChromaDB vector database       |
+| Git          | Any recent version              | Version control                |
+| AI Assistant | Claude, GPT, Gemini, or any LLM | Context consumption            |
 
 ---
 
 ## Roadmap
 
-### Phase 1: Foundation
-- [ ] Decision record templates (ADR, PDR, SDR)
-- [ ] CLI for decision management
+### Phase 1: Foundation ✓
+- [x] Decision record templates (ADR, PDR, SDR)
+- [ ] CLI for decision management (`accrete init`, `accrete decide`)
 - [ ] Basic context injection
 - [ ] Claude Code integration
 
-### Phase 2: Intelligence
-- [ ] Semantic search across decisions
-- [ ] Automatic relevance detection
+### Phase 2: Intelligence (ChromaDB)
+- [ ] Local ChromaDB integration for semantic indexing
+- [ ] Hybrid search (vector + keyword + reranking)
+- [ ] Automatic relevance detection based on file context
 - [ ] Decision conflict detection
-- [ ] Deprecation suggestions
+- [ ] Deprecation suggestions based on age and references
 
-### Phase 3: Collaboration
-- [ ] PR templates with decision context
-- [ ] Decision review workflows
-- [ ] Cross-repository decision linking
-- [ ] Team knowledge metrics
+### Phase 3: MCP Integration
+- [ ] MCP server for Claude Code (`accrete-mcp`)
+- [ ] Slash commands (`/accrete.context`, `/accrete.query`)
+- [ ] Real-time context injection during sessions
+- [ ] Decision creation from conversation context
 
-### Phase 4: Ecosystem
+### Phase 4: Web Interface
+- [ ] React-based dashboard for decision browsing
+- [ ] Decision timeline and relationship visualization
+- [ ] Search interface with hybrid search results
+- [ ] Decision lifecycle management (create, supersede, deprecate)
+- [ ] Real-time sync with `.decisions/` directory and ChromaDB
+
+### Phase 5: Ecosystem & Integrations
+- [ ] **Spec-Kit Integration**: Seamless workflow with `/speckit.specify`, `/speckit.plan`, `/speckit.implement`
+- [ ] **BMAD-Inspired Agents**: Standalone personas (`/accrete.architect`, `/accrete.pm`, `/accrete.dev`)
+- [ ] GitHub Actions for decision validation
 - [ ] IDE extensions (VS Code, JetBrains)
-- [ ] GitHub Actions integration
 - [ ] Multi-model AI support
-- [ ] Enterprise features
+- [ ] Enterprise features (SSO, audit logs)
+- [ ] **BMAD Bridge** (optional): Agent customization files for full BMAD installations
+- [ ] **Party Mode**: Multi-agent collaboration for complex decisions
 
 ---
 
@@ -224,7 +311,6 @@ We welcome contributions of all kinds:
 ### Areas We Need Help
 
 - 📝 Decision templates for specific domains
-- 🔌 Integrations with other spec-driven tools
 - 📚 Documentation and examples
 - 🐛 Bug reports and feature requests
 

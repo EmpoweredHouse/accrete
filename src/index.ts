@@ -1,0 +1,35 @@
+/**
+ * T015, T016: Accrete CLI entry point
+ *
+ * Main entry point for the Accrete CLI application.
+ * Registers commands and handles global options.
+ */
+
+import { Command } from 'commander';
+import { registerInitCommand } from './commands/init.js';
+import { registerStatusCommand } from './commands/status.js';
+
+// Get version from package.json
+const VERSION = '1.0.0';
+
+// Create the main program
+const program = new Command();
+
+// T016: Configure program with global options
+program
+  .name('accrete')
+  .description('CLI tool for compound knowledge management with decision records')
+  .version(VERSION, '-v, --version', 'Display version number')
+  .helpOption('-h, --help', 'Display help information');
+
+// T024: Register init command
+registerInitCommand(program);
+
+// T040: Register status command
+registerStatusCommand(program);
+
+// Parse arguments and run
+program.parse(process.argv);
+
+// Export for testing
+export { program };

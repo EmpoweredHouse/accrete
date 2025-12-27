@@ -10,10 +10,10 @@
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> •
+  <a href="#cli-commands">CLI Commands</a> •
   <a href="#how-it-works">How It Works</a> •
   <a href="#features">Features</a> •
-  <a href="#roadmap">Roadmap</a> •
-  <a href="#contributing">Contributing</a>
+  <a href="#roadmap">Roadmap</a>
 </p>
 
 <p align="center">
@@ -70,18 +70,90 @@ Not a separate wiki. Not an external database. The repository—version-controll
 
 ## Quick Start
 
+### 🚀 Try It Out
+Run instantly without installing:
 ```bash
-# Initialize Accrete in your repository
-npx accrete init
-
-# Create your first decision records
-npx accrete decide --type architecture "Why PostgreSQL?"
-npx accrete decide --type product "Target user persona"
-npx accrete decide --type strategy "Vision statement"
-
-# Inject context into your AI session
-/accrete.context
+npx accrete init        # Initialize in current directory
+npx accrete status      # Check decision counts
 ```
+
+### ⚡ Regular Use
+Install globally for permanent access:
+```bash
+npm install -g accrete
+accrete init
+accrete status
+```
+
+Then in **Claude Code**, create decision records with LLM assistance:
+
+```
+/accrete.decide --type adr "Use PostgreSQL for primary database"
+/accrete.decide --type pdr "Mobile-first approach"
+/accrete.decide --type sdr "Open source strategy"
+
+# Or let the LLM guide you to the right type
+/accrete.decide
+```
+
+---
+
+## CLI Commands
+
+### `accrete init`
+
+Initialize Accrete in your repository:
+
+```bash
+accrete init                    # Initialize with default settings
+accrete init --force            # Reinstall templates (preserves decisions)
+accrete init --project-name foo # Set custom project name
+```
+
+Creates:
+- `.decisions/adr/`, `.decisions/pdr/`, `.decisions/sdr/` directories
+- `.accrete/config.yml` with project metadata
+- `.accrete/templates/` with customizable decision templates
+
+### `accrete status`
+
+View repository status and decision counts:
+
+```bash
+accrete status
+```
+
+Output:
+```
+Accrete Status
+
+Project: my-project
+Initialized: 2025-01-15
+Version: 1.0.0
+
+Decision Records
+
+  ADR:   3  Architecture Decision Record
+  PDR:   2  Product Decision Record
+  SDR:   1  Strategy Decision Record
+
+Total: 6 decisions
+```
+
+### `/accrete.decide` (Claude Code Skill)
+
+Create decision records with LLM assistance:
+
+```
+/accrete.decide --type adr "Use PostgreSQL"   # Specify type
+/accrete.decide                                # Guided discovery
+```
+
+The skill:
+- Checks repository initialization
+- Guides you through gathering decision context
+- Asks clarifying questions about alternatives and consequences
+- Generates complete decision records with proper numbering
 
 ---
 
@@ -124,24 +196,30 @@ context_injection:
     inject: "decisions/architecture/*api*.md"
 ```
 
-### 🔌 Slash Commands
+### 🔌 Claude Code Integration
 
+**Available Now:**
+```
+/accrete.decide     →  Create decision record with LLM assistance
+                       Supports --type adr|pdr|sdr or guided discovery
+```
+
+**Coming Soon:**
 ```
 /accrete.context    →  Inject relevant decisions into current session
-/accrete.decide     →  Create new decision record with full context
 /accrete.supersede  →  Update decision with new learning
 /accrete.query      →  Search decision history with natural language
 ```
 
 ### 📝 Decision Templates
 
-The CLI creates decision records using built-in templates:
+Decision records are created via the `/accrete.decide` Claude Code skill, which uses LLM assistance to help you document decisions comprehensively:
 
-```bash
-# Create decisions via CLI (recommended)
-npx accrete decide --type adr "Use PostgreSQL for primary database"
-npx accrete decide --type pdr "Mobile-first approach"
-npx accrete decide --type sdr "Open source strategy"
+```
+# In Claude Code
+/accrete.decide --type adr "Use PostgreSQL for primary database"
+/accrete.decide --type pdr "Mobile-first approach"
+/accrete.decide --type sdr "Open source strategy"
 ```
 
 Each template includes:
@@ -149,7 +227,7 @@ Each template includes:
 - **Guided sections** with prompts for context, decision, consequences
 - **Validation checklist** to ensure completeness
 
-Templates are bundled with the tool in [`templates/`](templates/) and used by the CLI during record creation.
+Templates are bundled in [`templates/`](templates/) and copied to `.accrete/templates/` on init for customization.
 
 ---
 
@@ -252,9 +330,9 @@ Learned from production AI knowledge systems:
 
 ### Phase 1: Foundation ✓
 - [x] Decision record templates (ADR, PDR, SDR)
-- [ ] CLI for decision management (`accrete init`, `accrete decide`)
+- [x] CLI for decision management (`accrete init`, `accrete status`)
+- [x] Claude Code skill (`/accrete.decide`) with LLM-assisted decision creation
 - [ ] Basic context injection
-- [ ] Claude Code integration
 
 ### Phase 2: Intelligence (ChromaDB)
 - [ ] Local ChromaDB integration for semantic indexing

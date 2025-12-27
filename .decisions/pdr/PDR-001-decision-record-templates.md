@@ -104,7 +104,7 @@ Use one template for all decision types with optional sections.
 
 ### Alternative 2: Template-in-User-Project
 
-Store templates in `.decisions/templates/` within user projects.
+Store templates in `.accrete/templates/` within user projects.
 
 - **Pros**:
   - Visible to users

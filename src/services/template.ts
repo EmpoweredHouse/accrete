@@ -48,8 +48,16 @@ export async function copyBundledTemplates(
 }
 
 /**
+ * Claude Code skills to install
+ */
+const CLAUDE_SKILLS = [
+  'accrete.decide.md',  // Create decision records
+  'accrete.inject.md',  // Inject decision context into CLAUDE.md
+];
+
+/**
  * Copy Claude Code skills to .claude/commands/
- * This installs the /accrete.decide skill into the user's project
+ * This installs the /accrete.decide and /accrete.inject skills into the user's project
  */
 export async function copyClaudeCommands(
   basePath: string = process.cwd()
@@ -61,13 +69,14 @@ export async function copyClaudeCommands(
   // Ensure target directory exists
   await fs.createDirectory(destDir);
 
-  // Copy accrete.decide.md skill
-  const skillFile = 'accrete.decide.md';
-  const srcPath = path.join(srcDir, skillFile);
-  const destPath = path.join(destDir, skillFile);
+  // Copy all Claude skills
+  for (const skillFile of CLAUDE_SKILLS) {
+    const srcPath = path.join(srcDir, skillFile);
+    const destPath = path.join(destDir, skillFile);
 
-  if (await fs.exists(srcPath)) {
-    await fs.copyFile(srcPath, destPath);
+    if (await fs.exists(srcPath)) {
+      await fs.copyFile(srcPath, destPath);
+    }
   }
 }
 

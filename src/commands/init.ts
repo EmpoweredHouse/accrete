@@ -100,8 +100,8 @@ async function initializeAccrete(
   logInfo('Installing decision templates...');
   await template.copyBundledTemplates(basePath);
 
-  // Install Claude Code skill to .claude/commands/
-  logInfo('Installing Claude Code skill...');
+  // Install Claude Code skills to .claude/commands/
+  logInfo('Installing Claude Code skills...');
   await template.copyClaudeCommands(basePath);
 
   // Create .accrete/config.yml if not exists or updating with new project name
@@ -126,16 +126,20 @@ async function initializeAccrete(
   console.log(`    ${filepath('templates/')} - Decision templates`);
   console.log(`  ${filepath('.claude/commands/')} - Claude Code skills`);
   console.log(`    ${filepath('accrete.decide.md')} - Create decision records`);
+  console.log(`    ${filepath('accrete.inject.md')} - Inject context into CLAUDE.md`);
 
   console.log('');
   console.log(bold('Next steps:'));
   console.log('  1. Create your first decision record:');
   console.log('     In Claude Code, run: /accrete.decide --type adr "Your decision title"');
   console.log('');
-  console.log('  2. View repository status:');
+  console.log('  2. Inject decisions into CLAUDE.md for AI context:');
+  console.log('     In Claude Code, run: /accrete.inject');
+  console.log('');
+  console.log('  3. View repository status:');
   console.log('     accrete status');
   console.log('');
-  console.log('  3. Commit the new structure:');
+  console.log('  4. Commit the new structure:');
   console.log('     git add .decisions/ .accrete/ .claude/');
   console.log('     git commit -m "Initialize Accrete decision records"');
 }

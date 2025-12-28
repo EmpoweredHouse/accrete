@@ -85,15 +85,19 @@ accrete init
 accrete status
 ```
 
-Then in **Claude Code**, create decision records with LLM assistance:
+Then in **Claude Code**, create decision records and inject context:
 
 ```
+# Create decision records with LLM assistance
 /accrete.decide --type adr "Use PostgreSQL for primary database"
 /accrete.decide --type pdr "Mobile-first approach"
 /accrete.decide --type sdr "Open source strategy"
 
 # Or let the LLM guide you to the right type
 /accrete.decide
+
+# Inject decisions into CLAUDE.md for AI context
+/accrete.inject
 ```
 
 ---
@@ -155,6 +159,24 @@ The skill:
 - Asks clarifying questions about alternatives and consequences
 - Generates complete decision records with proper numbering
 
+### `/accrete.inject` (Claude Code Skill)
+
+Inject decision summaries into CLAUDE.md for AI context:
+
+```
+/accrete.inject                    # Inject all accepted decisions
+/accrete.inject --status           # Check if context is current
+/accrete.inject --type adr         # Inject only ADRs
+/accrete.inject --include-proposed # Include proposed decisions
+/accrete.inject --all              # Include all statuses
+```
+
+The skill:
+- Reads decisions from `.decisions/` and extracts summaries
+- Updates CLAUDE.md with a managed context section
+- Tracks injection state for change detection
+- Preserves existing CLAUDE.md content outside markers
+
 ---
 
 ## How It Works
@@ -202,11 +224,13 @@ context_injection:
 ```
 /accrete.decide     →  Create decision record with LLM assistance
                        Supports --type adr|pdr|sdr or guided discovery
+
+/accrete.inject     →  Inject decision summaries into CLAUDE.md
+                       Supports --status, --type, --include-proposed, --all
 ```
 
 **Coming Soon:**
 ```
-/accrete.context    →  Inject relevant decisions into current session
 /accrete.supersede  →  Update decision with new learning
 /accrete.query      →  Search decision history with natural language
 ```
@@ -277,6 +301,7 @@ Accrete follows a **local-first** philosophy. No cloud dependencies, no subscrip
 | Feature                    | Description                                   |
 | -------------------------- | --------------------------------------------- |
 | 📝 **Decision Templates**   | ADRs, PDRs, SDRs with consistent structure    |
+| 🧠 **Context Injection**    | Inject decision summaries into CLAUDE.md      |
 | 🔍 **Hybrid Search**        | Semantic + keyword search with reranking      |
 | 🔄 **Decision Lifecycle**   | Proposed → Accepted → Deprecated → Superseded |
 | 🌳 **Repository-Native**    | No external services, everything in git       |
@@ -332,7 +357,7 @@ Learned from production AI knowledge systems:
 - [x] Decision record templates (ADR, PDR, SDR)
 - [x] CLI for decision management (`accrete init`, `accrete status`)
 - [x] Claude Code skill (`/accrete.decide`) with LLM-assisted decision creation
-- [ ] Basic context injection
+- [x] Basic context injection (`/accrete.inject`) into CLAUDE.md
 
 ### Phase 2: Intelligence (ChromaDB)
 - [ ] Local ChromaDB integration for semantic indexing

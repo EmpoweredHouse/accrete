@@ -105,7 +105,8 @@ async function initializeAccrete(
   await template.copyClaudeCommands(basePath);
 
   // Create .accrete/config.yml if not exists or updating with new project name
-  if (!isAlreadyInitialized || options.projectName) {
+  const existingConfig = await config.readConfig(basePath);
+  if (!existingConfig || options.projectName) {
     logInfo('Creating configuration file...');
     const defaultConfig = config.createDefaultConfig(options.projectName);
     await config.writeConfig(defaultConfig, basePath);

@@ -229,10 +229,15 @@ context_injection:
                        Supports --status, --type, --include-proposed, --all
 ```
 
+**Available Now:**
+```
+/accrete.search     →  Semantic search for decisions with natural language
+                       Uses local embeddings (Xenova/all-MiniLM-L6-v2)
+```
+
 **Coming Soon:**
 ```
 /accrete.supersede  →  Update decision with new learning
-/accrete.query      →  Search decision history with natural language
 ```
 
 ### 📝 Decision Templates
@@ -359,8 +364,10 @@ Learned from production AI knowledge systems:
 - [x] Claude Code skill (`/accrete.decide`) with LLM-assisted decision creation
 - [x] Basic context injection (`/accrete.inject`) into CLAUDE.md
 
-### Phase 2: Intelligence (LanceDB)
-- [ ] w indexing
+### Phase 2: Intelligence (LanceDB) — In Progress
+- [x] Local LanceDB integration (Node.js) for semantic indexing
+- [x] Claude Code skill (`/accrete.search`) for semantic search with natural language
+- [x] Local embeddings with Transformers.js (Xenova/all-MiniLM-L6-v2)
 - [ ] Hybrid search (vector + keyword + reranking)
 - [ ] Automatic relevance detection based on file context
 - [ ] Decision conflict detection

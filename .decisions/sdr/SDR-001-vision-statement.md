@@ -1,3 +1,17 @@
+---
+type: sdr
+number: 1
+title: "Accrete Vision Statement"
+status: accepted
+date: 2025-12-25
+authors:
+  - "Accrete Team"
+tags:
+  - vision
+  - strategy
+  - compound-knowledge
+---
+
 # Accrete: Compound Knowledge for AI-Native Development
 
 > *"Each decision makes the next decision easier."*

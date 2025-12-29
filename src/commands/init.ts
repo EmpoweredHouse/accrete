@@ -127,6 +127,7 @@ async function initializeAccrete(
   console.log(`  ${filepath('.claude/commands/')} - Claude Code skills`);
   console.log(`    ${filepath('accrete.decide.md')} - Create decision records`);
   console.log(`    ${filepath('accrete.inject.md')} - Inject context into CLAUDE.md`);
+  console.log(`    ${filepath('accrete.search.md')} - Semantic search for decisions`);
 
   console.log('');
   console.log(bold('Next steps:'));

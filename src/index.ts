@@ -8,6 +8,8 @@
 import { Command } from 'commander';
 import { registerInitCommand } from './commands/init.js';
 import { registerStatusCommand } from './commands/status.js';
+import { registerSearchCommand } from './commands/search.js';
+import { registerIndexCommand } from './commands/index.js';
 
 // Get version from package.json
 const VERSION = '1.0.0';
@@ -27,6 +29,12 @@ registerInitCommand(program);
 
 // T040: Register status command
 registerStatusCommand(program);
+
+// T029: Register search command
+registerSearchCommand(program);
+
+// T043: Register index command group
+registerIndexCommand(program);
 
 // Parse arguments and run
 program.parse(process.argv);

@@ -229,10 +229,15 @@ context_injection:
                        Supports --status, --type, --include-proposed, --all
 ```
 
+**Available Now:**
+```
+/accrete.search     →  Semantic search for decisions with natural language
+                       Uses local embeddings (Xenova/all-MiniLM-L6-v2)
+```
+
 **Coming Soon:**
 ```
 /accrete.supersede  →  Update decision with new learning
-/accrete.query      →  Search decision history with natural language
 ```
 
 ### 📝 Decision Templates
@@ -284,15 +289,15 @@ Accrete follows a **local-first** philosophy. No cloud dependencies, no subscrip
 └───────────────────┘               └───────────────────────────┘
 ```
 
-### Why ChromaDB?
+### Why LanceDB?
 
-| Requirement        | ChromaDB                      | Cloud Alternatives            |
+| Requirement        | LanceDB                       | Cloud Alternatives            |
 | ------------------ | ----------------------------- | ----------------------------- |
-| 🔒 **Privacy**     | Data never leaves your machine| Requires data upload          |
-| 💰 **Cost**        | Free, forever                 | Usage-based pricing           |
+| 🔒 **Privacy**     | Data stored in `.accrete/lancedb/` | Requires data upload          |
+| 💰 **Cost**        | Free (Open Source)            | Usage-based pricing           |
 | 📡 **Offline**     | Full functionality            | Requires internet             |
-| 🚀 **Setup**       | `pip install chromadb`        | API keys, accounts, config    |
-| 🔄 **Portability** | Rebuilds from git on clone    | Separate sync/migration       |
+| 🚀 **Setup**       | `npm install` (No Python/Docker)| API keys, accounts, config    |
+| 🔄 **Portability** | Commit index to git (optional) | Separate sync/migration       |
 
 ---
 
@@ -316,12 +321,12 @@ Learned from production AI knowledge systems:
 
 | Principle | Implementation |
 | --------- | -------------- |
-| **Git = Source of Truth** | ChromaDB is a cache that rebuilds from `.decisions/`. No sync issues, no migrations. |
+| **Git = Source of Truth** | LanceDB is a cache that rebuilds from `.decisions/`. No sync issues, no migrations. |
 | **Hybrid Search** | Combine semantic (meaning) + keyword (exact) + reranking for best results |
 | **Layered Context** | Strategy → Product → Architecture hierarchy enables smart relevance |
 | **Lazy Initialization** | Index builds on-demand, not at startup. Fast `git clone`, fast first run. |
-| **Graceful Degradation** | Works without ChromaDB (pattern matching), better with it (semantic search) |
-| **Lightweight MCP** | HTTP-based protocol server, not heavy dependencies. ~50MB not ~1.6GB. |
+| **Graceful Degradation** | Works without LanceDB (pattern matching), better with it (semantic search) |
+| **Native Node.js** | No Python dependencies, pure JS/TS stack for easier installation. |
 
 ---
 
@@ -359,8 +364,10 @@ Learned from production AI knowledge systems:
 - [x] Claude Code skill (`/accrete.decide`) with LLM-assisted decision creation
 - [x] Basic context injection (`/accrete.inject`) into CLAUDE.md
 
-### Phase 2: Intelligence (ChromaDB)
-- [ ] Local ChromaDB integration for semantic indexing
+### Phase 2: Intelligence (LanceDB) — In Progress
+- [x] Local LanceDB integration (Node.js) for semantic indexing
+- [x] Claude Code skill (`/accrete.search`) for semantic search with natural language
+- [x] Local embeddings with Transformers.js (Xenova/all-MiniLM-L6-v2)
 - [ ] Hybrid search (vector + keyword + reranking)
 - [ ] Automatic relevance detection based on file context
 - [ ] Decision conflict detection
@@ -388,6 +395,11 @@ Learned from production AI knowledge systems:
 - [ ] Enterprise features (SSO, audit logs)
 - [ ] **BMAD Bridge** (optional): Agent customization files for full BMAD installations
 - [ ] **Party Mode**: Multi-agent collaboration for complex decisions
+
+### Phase 6: Automatic Code Benchmark
+- [ ] Automatic Code Benchmark using Accrete to measure the benefit
+- [ ] Comparative analysis of AI performance with/without Accrete context
+- [ ] Automated ROI and velocity reporting
 
 ---
 

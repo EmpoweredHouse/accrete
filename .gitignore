@@ -34,3 +34,6 @@ coverage/
 
 # Github Speckit
 specs/
+
+# LanceDB vector database
+.lancedb/

@@ -53,11 +53,12 @@ export async function copyBundledTemplates(
 const CLAUDE_SKILLS = [
   'accrete.decide.md',  // Create decision records
   'accrete.inject.md',  // Inject decision context into CLAUDE.md
+  'accrete.search.md',  // Semantic search for decisions
 ];
 
 /**
  * Copy Claude Code skills to .claude/commands/
- * This installs the /accrete.decide and /accrete.inject skills into the user's project
+ * This installs the /accrete.decide, /accrete.inject, and /accrete.search skills into the user's project
  */
 export async function copyClaudeCommands(
   basePath: string = process.cwd()

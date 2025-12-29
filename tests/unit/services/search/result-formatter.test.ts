@@ -46,14 +46,14 @@ describe('result-formatter service', () => {
           title: 'Test',
           status: 'accepted',
           content: 'Content',
-          _distance: 0.3,
+          _distance: 0.4,
         },
       ];
 
       const results = formatResults(lanceResults);
 
-      // Score should be 1 - distance = 0.7
-      expect(results[0].score).toBe(0.7);
+      // Score should be 1 - (distance / 2) = 1 - 0.2 = 0.8
+      expect(results[0].score).toBe(0.8);
     });
 
     it('should default to score of 1 when distance is undefined', () => {
@@ -100,7 +100,7 @@ describe('result-formatter service', () => {
           title: 'First',
           status: 'accepted',
           content: 'First content',
-          _distance: 0.1,
+          _distance: 0.2,
         },
         {
           id: 'PDR-002',
@@ -109,7 +109,7 @@ describe('result-formatter service', () => {
           title: 'Second',
           status: 'proposed',
           content: 'Second content',
-          _distance: 0.2,
+          _distance: 0.4,
         },
       ];
 
@@ -117,8 +117,10 @@ describe('result-formatter service', () => {
 
       expect(results).toHaveLength(2);
       expect(results[0].id).toBe('ADR-001');
+      // Score = 1 - (0.2 / 2) = 0.9
       expect(results[0].score).toBe(0.9);
       expect(results[1].id).toBe('PDR-002');
+      // Score = 1 - (0.4 / 2) = 0.8
       expect(results[1].score).toBe(0.8);
     });
 

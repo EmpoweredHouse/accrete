@@ -46,13 +46,14 @@ export interface IDocumentProcessor {
 
 /**
  * YAML frontmatter structure
+ * Note: js-yaml automatically converts date strings to Date objects
  */
 interface FrontmatterData {
   type?: string;
   number?: number;
   title?: string;
   status?: string;
-  date?: string;
+  date?: string | Date;
   authors?: string[];
   tags?: string[];
   superseded_by?: string;
@@ -100,13 +101,23 @@ export class DocumentProcessor implements IDocumentProcessor {
     // Get relative path from root
     const relativePath = path.startsWith('/') ? relative(this.rootDir, path) : path;
 
+    // Handle date - js-yaml converts date strings to Date objects
+    let dateStr: string;
+    if (frontmatter.date instanceof Date) {
+      dateStr = frontmatter.date.toISOString().split('T')[0];
+    } else if (typeof frontmatter.date === 'string') {
+      dateStr = frontmatter.date;
+    } else {
+      dateStr = new Date().toISOString().split('T')[0];
+    }
+
     return {
       id,
       path: relativePath,
       type: frontmatter.type as DecisionType,
       title: frontmatter.title,
       status: frontmatter.status as DecisionStatus,
-      date: frontmatter.date || new Date().toISOString().split('T')[0],
+      date: dateStr,
       authors: frontmatter.authors || [],
       tags: frontmatter.tags || [],
       content: body.trim(),

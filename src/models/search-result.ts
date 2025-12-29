@@ -54,9 +54,11 @@ export interface SearchOptions {
 
 /**
  * Default search options
+ * Note: threshold 0.3 is appropriate for L2 distance with normalized embeddings
+ * where score = 1 - (distance/2) gives reasonable similarity values
  */
 export const DEFAULT_SEARCH_OPTIONS: Required<SearchOptions> = {
-  threshold: 0.7,
+  threshold: 0.3,
   limit: 10,
   types: [],
   statuses: [],

@@ -8,7 +8,8 @@ import { DEFAULT_SEARCH_OPTIONS, type SearchOptions } from '../../../src/models/
 describe('search-result model', () => {
   describe('DEFAULT_SEARCH_OPTIONS', () => {
     it('should have the correct default threshold', () => {
-      expect(DEFAULT_SEARCH_OPTIONS.threshold).toBe(0.7);
+      // 0.3 is appropriate for L2 distance with normalized embeddings
+      expect(DEFAULT_SEARCH_OPTIONS.threshold).toBe(0.3);
     });
 
     it('should have the correct default limit', () => {

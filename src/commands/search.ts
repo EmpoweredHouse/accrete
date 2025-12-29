@@ -155,7 +155,7 @@ export function registerSearchCommand(program: Command): void {
     .option(
       '--threshold <n>',
       'Similarity threshold (0.0 to 1.0)',
-      '0.7',
+      '0.3',
     )
     .option(
       '-l, --limit <n>',

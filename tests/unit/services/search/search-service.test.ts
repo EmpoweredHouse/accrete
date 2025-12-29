@@ -145,7 +145,7 @@ describe('SearchService', () => {
           title: 'Test Decision',
           status: 'accepted',
           content: 'Test content',
-          _distance: 0.2,
+          _distance: 0.4,
         },
       ];
       mockTable = createMockTable(searchResults);
@@ -156,13 +156,14 @@ describe('SearchService', () => {
 
       expect(results).toHaveLength(1);
       expect(results[0].id).toBe('ADR-001');
-      expect(results[0].score).toBe(0.8); // 1 - 0.2
+      // Score = 1 - (distance / 2) = 1 - (0.4 / 2) = 0.8
+      expect(results[0].score).toBe(0.8);
     });
 
     it('should filter results by threshold', async () => {
       const searchResults = [
-        { id: 'ADR-001', path: '', type: 'adr', title: '', status: '', content: '', _distance: 0.1 }, // score 0.9
-        { id: 'ADR-002', path: '', type: 'adr', title: '', status: '', content: '', _distance: 0.5 }, // score 0.5
+        { id: 'ADR-001', path: '', type: 'adr', title: '', status: '', content: '', _distance: 0.2 }, // score 0.9
+        { id: 'ADR-002', path: '', type: 'adr', title: '', status: '', content: '', _distance: 1.6 }, // score 0.2
       ];
       mockTable = createMockTable(searchResults);
       mockIndexService = createMockIndexService(mockTable);
@@ -170,15 +171,15 @@ describe('SearchService', () => {
 
       const results = await service.search('test', { threshold: 0.7 });
 
-      // Only ADR-001 should pass threshold of 0.7
+      // Only ADR-001 should pass threshold of 0.7 (score 0.9)
       expect(results).toHaveLength(1);
       expect(results[0].id).toBe('ADR-001');
     });
 
     it('should sort results by score descending', async () => {
       const searchResults = [
-        { id: 'ADR-001', path: '', type: 'adr', title: '', status: '', content: '', _distance: 0.3 }, // score 0.7
-        { id: 'ADR-002', path: '', type: 'adr', title: '', status: '', content: '', _distance: 0.1 }, // score 0.9
+        { id: 'ADR-001', path: '', type: 'adr', title: '', status: '', content: '', _distance: 0.6 }, // score 0.7
+        { id: 'ADR-002', path: '', type: 'adr', title: '', status: '', content: '', _distance: 0.2 }, // score 0.9
       ];
       mockTable = createMockTable(searchResults);
       mockIndexService = createMockIndexService(mockTable);

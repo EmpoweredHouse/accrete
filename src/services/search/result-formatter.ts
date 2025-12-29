@@ -37,8 +37,11 @@ export function formatResults(
     type: result.type as DecisionType,
     title: result.title,
     status: result.status,
-    // Convert distance to similarity score (LanceDB returns distance, not similarity)
-    score: result._distance !== undefined ? 1 - result._distance : 1,
+    // Convert L2 distance to similarity score
+    // For normalized vectors (like MiniLM), L2 distance is in [0, 2] range
+    // where 0 = identical, √2 ≈ 1.41 = orthogonal, 2 = opposite
+    // Formula: score = 1 - (distance / 2) maps to [1, 0] range
+    score: result._distance !== undefined ? Math.max(0, 1 - result._distance / 2) : 1,
     excerpt: createExcerpt(result.content, excerptLength),
   }));
 }

@@ -10,6 +10,9 @@ import { registerInitCommand } from './commands/init.js';
 import { registerStatusCommand } from './commands/status.js';
 import { registerSearchCommand } from './commands/search.js';
 import { registerIndexCommand } from './commands/index.js';
+import { registerImpactCommand } from './commands/impact.js';
+import { registerChainCommand } from './commands/chain.js';
+import { registerPathCommand } from './commands/path.js';
 
 // Get version from package.json
 const VERSION = '1.0.0';
@@ -35,6 +38,15 @@ registerSearchCommand(program);
 
 // T043: Register index command group
 registerIndexCommand(program);
+
+// T035: Register impact command
+registerImpactCommand(program);
+
+// T044: Register chain command
+registerChainCommand(program);
+
+// T059: Register path command
+registerPathCommand(program);
 
 // Parse arguments and run
 program.parse(process.argv);

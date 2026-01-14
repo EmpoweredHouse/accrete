@@ -40,4 +40,7 @@ export interface DecisionRecord {
 
   /** Reference to superseding decision if deprecated/superseded */
   supersededBy?: string;
+
+  /** ID of decision this one supersedes (from frontmatter) */
+  supersedes?: string;
 }

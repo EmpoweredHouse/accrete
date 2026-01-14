@@ -19,33 +19,38 @@ async function executeIndexSync(options: IndexSyncOptions): Promise<void> {
   const basePath = process.cwd();
   const indexService = new IndexService(basePath);
 
-  // Check if initialized
-  const status = await indexService.status();
+  try {
+    // Check if initialized
+    const status = await indexService.status();
 
-  if (!status.initialized) {
-    logError('Semantic index not initialized. Run "accrete index init" first.');
-    process.exit(1);
-  }
+    if (!status.initialized) {
+      logError('Semantic index not initialized. Run "accrete index init" first.');
+      process.exit(1);
+    }
 
-  if (options.verbose) {
+    if (options.verbose) {
+      console.log('');
+      console.log(bold('Syncing semantic index...'));
+      console.log('');
+    }
+
+    // Sync index
+    const result = await indexService.sync();
+
     console.log('');
-    console.log(bold('Syncing semantic index...'));
+    console.log(
+      `✓ Added: ${result.added} | Updated: ${result.updated} | Removed: ${result.removed} | Unchanged: ${result.unchanged}`,
+    );
     console.log('');
-  }
 
-  // Sync index
-  const result = await indexService.sync();
-
-  console.log('');
-  console.log(
-    `✓ Added: ${result.added} | Updated: ${result.updated} | Removed: ${result.removed} | Unchanged: ${result.unchanged}`,
-  );
-  console.log('');
-
-  if (options.verbose) {
-    const total = result.added + result.updated + result.removed + result.unchanged;
-    console.log(`Total documents: ${total}`);
-    console.log('');
+    if (options.verbose) {
+      const total = result.added + result.updated + result.removed + result.unchanged;
+      console.log(`Total documents: ${total}`);
+      console.log('');
+    }
+  } finally {
+    // Close the database connection to prevent segfault on exit
+    await indexService.close();
   }
 }
 

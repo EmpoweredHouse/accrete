@@ -6,7 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { LocalEmbedder } from '../../../../src/services/embedding/local-embedder.js';
-import { VECTOR_DIMENSIONS } from '../../../../src/models/decision-vector.js';
+import { VECTOR_DIMENSIONS } from '../../../../src/models/decision-node.js';
 
 // Mock the @huggingface/transformers module
 vi.mock('@huggingface/transformers', () => ({

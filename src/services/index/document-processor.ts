@@ -57,6 +57,7 @@ interface FrontmatterData {
   authors?: string[];
   tags?: string[];
   superseded_by?: string;
+  supersedes?: string;
 }
 
 /**
@@ -122,6 +123,7 @@ export class DocumentProcessor implements IDocumentProcessor {
       tags: frontmatter.tags || [],
       content: body.trim(),
       supersededBy: frontmatter.superseded_by,
+      supersedes: frontmatter.supersedes,
     };
   }
 

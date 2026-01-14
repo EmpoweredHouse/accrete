@@ -20,51 +20,56 @@ async function executeIndexInit(options: IndexInitOptions): Promise<void> {
   const basePath = process.cwd();
   const indexService = new IndexService(basePath);
 
-  // Check if already initialized
-  const status = await indexService.status();
+  try {
+    // Check if already initialized
+    const status = await indexService.status();
 
-  if (status.initialized && !options.force) {
-    logError('Semantic index already initialized. Use --force to rebuild.');
-    process.exit(1);
-  }
-
-  console.log('');
-  console.log(bold('Initializing semantic index...'));
-  console.log('');
-
-  // Rebuild index (handles both init and reinit)
-  const result = await indexService.rebuild({
-    verbose: options.verbose,
-    onProgress: options.verbose
-      ? (current, total) => {
-          process.stdout.write(`\rIndexing: ${current}/${total} decisions`);
-        }
-      : undefined,
-  });
-
-  if (options.verbose) {
-    console.log(''); // New line after progress
-  }
-
-  if (result.success) {
-    console.log(`✓ Index created at .lancedb/`);
-    console.log(`✓ Indexed ${result.indexed} decision records`);
-
-    if (result.failed > 0) {
-      console.log(`⚠ Failed to index ${result.failed} records`);
+    if (status.initialized && !options.force) {
+      logError('Semantic index already initialized. Use --force to rebuild.');
+      process.exit(1);
     }
 
-    console.log(`✓ Ready for search`);
+    console.log('');
+    console.log(bold('Initializing semantic index...'));
+    console.log('');
+
+    // Rebuild index (handles both init and reinit)
+    const result = await indexService.rebuild({
+      verbose: options.verbose,
+      onProgress: options.verbose
+        ? (current, total) => {
+            process.stdout.write(`\rIndexing: ${current}/${total} decisions`);
+          }
+        : undefined,
+    });
 
     if (options.verbose) {
-      console.log(`  Duration: ${(result.duration / 1000).toFixed(1)}s`);
+      console.log(''); // New line after progress
     }
-  } else {
-    logError('Failed to initialize index.');
-    process.exit(1);
-  }
 
-  console.log('');
+    if (result.success) {
+      console.log(`✓ Index created at .kuzu/`);
+      console.log(`✓ Indexed ${result.indexed} decision records`);
+
+      if (result.failed > 0) {
+        console.log(`⚠ Failed to index ${result.failed} records`);
+      }
+
+      console.log(`✓ Ready for search`);
+
+      if (options.verbose) {
+        console.log(`  Duration: ${(result.duration / 1000).toFixed(1)}s`);
+      }
+    } else {
+      logError('Failed to initialize index.');
+      process.exit(1);
+    }
+
+    console.log('');
+  } finally {
+    // Close the database connection to prevent segfault on exit
+    await indexService.close();
+  }
 }
 
 /**

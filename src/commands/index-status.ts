@@ -15,23 +15,28 @@ async function executeIndexStatus(): Promise<void> {
   const basePath = process.cwd();
   const indexService = new IndexService(basePath);
 
-  const status = await indexService.status();
+  try {
+    const status = await indexService.status();
 
-  console.log('');
-  console.log(bold('Semantic Index Status'));
-  console.log('─'.repeat(25));
-
-  console.log(`Initialized:    ${status.initialized ? 'Yes' : 'No'}`);
-  console.log(`Documents:      ${status.documentCount}`);
-  console.log(`Last Sync:      ${status.lastSync || 'Never'}`);
-  console.log(`Embedding Model: ${status.embeddingModel}`);
-  console.log(`Health:         ${status.healthy ? 'Healthy' : 'Unhealthy'}`);
-
-  console.log('');
-
-  if (!status.initialized) {
-    console.log('Run "accrete index init" to initialize the semantic index.');
     console.log('');
+    console.log(bold('Semantic Index Status'));
+    console.log('─'.repeat(25));
+
+    console.log(`Initialized:    ${status.initialized ? 'Yes' : 'No'}`);
+    console.log(`Documents:      ${status.documentCount}`);
+    console.log(`Last Sync:      ${status.lastSync || 'Never'}`);
+    console.log(`Embedding Model: ${status.embeddingModel}`);
+    console.log(`Health:         ${status.healthy ? 'Healthy' : 'Unhealthy'}`);
+
+    console.log('');
+
+    if (!status.initialized) {
+      console.log('Run "accrete index init" to initialize the semantic index.');
+      console.log('');
+    }
+  } finally {
+    // Close the database connection to prevent segfault on exit
+    await indexService.close();
   }
 }
 

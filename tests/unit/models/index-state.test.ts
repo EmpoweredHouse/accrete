@@ -17,7 +17,7 @@ describe('index-state model', () => {
     });
 
     it('should export the correct state file path', () => {
-      expect(INDEX_STATE_FILE).toBe('.lancedb/_state.json');
+      expect(INDEX_STATE_FILE).toBe('.kuzu/_state.json');
     });
   });
 

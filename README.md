@@ -273,31 +273,35 @@ Accrete follows a **local-first** philosophy. No cloud dependencies, no subscrip
                └──────────────┬───────────────────┘
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│                    accrete-server (FastAPI)                     │
+│                        accrete CLI                               │
 │  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
 │  │  Context    │  │   Search    │  │   Decision Lifecycle    │  │
-│  │  Injection  │  │  (Hybrid)   │  │   Create/Supersede      │  │
+│  │  Injection  │  │ (Semantic)  │  │   Create/Supersede      │  │
 │  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
 └───────────────────────────┬─────────────────────────────────────┘
                             │
         ┌───────────────────┴───────────────────┐
         ▼                                       ▼
 ┌───────────────────┐               ┌───────────────────────────┐
-│  ChromaDB (Local) │     sync      │   .decisions/ (Git)       │
-│  Vector Index     │ ◄───────────► │   Source of Truth         │
-│  .accrete/chroma/ │               │   sdr/ pdr/ adr/          │
+│  Kuzu (Local)     │     sync      │   .decisions/ (Git)       │
+│  Graph + Vector   │ ◄───────────► │   Source of Truth         │
+│  .kuzu/           │               │   sdr/ pdr/ adr/          │
 └───────────────────┘               └───────────────────────────┘
 ```
 
-### Why LanceDB?
+### Why Kuzu?
 
-| Requirement        | LanceDB                       | Cloud Alternatives            |
+Accrete uses [Kuzu](https://kuzudb.com), an embedded graph database with built-in vector search for unified decision storage, relationship tracking, and semantic search.
+
+| Requirement        | Kuzu                          | Cloud Alternatives            |
 | ------------------ | ----------------------------- | ----------------------------- |
-| 🔒 **Privacy**     | Data stored in `.accrete/lancedb/` | Requires data upload          |
+| 🔒 **Privacy**     | Data stored locally in `.kuzu/` | Requires data upload          |
 | 💰 **Cost**        | Free (Open Source)            | Usage-based pricing           |
 | 📡 **Offline**     | Full functionality            | Requires internet             |
 | 🚀 **Setup**       | `npm install` (No Python/Docker)| API keys, accounts, config    |
 | 🔄 **Portability** | Commit index to git (optional) | Separate sync/migration       |
+| 🔗 **Relationships**| Native graph traversal        | Requires additional services  |
+| 🔍 **Search**      | Vector + graph in one database | Multiple services needed      |
 
 ---
 
@@ -321,11 +325,11 @@ Learned from production AI knowledge systems:
 
 | Principle | Implementation |
 | --------- | -------------- |
-| **Git = Source of Truth** | LanceDB is a cache that rebuilds from `.decisions/`. No sync issues, no migrations. |
-| **Hybrid Search** | Combine semantic (meaning) + keyword (exact) + reranking for best results |
+| **Git = Source of Truth** | Kuzu graph database is a cache that rebuilds from `.decisions/`. No sync issues, no migrations. |
+| **Graph + Vector Search** | Combine semantic similarity with relationship traversal for intelligent results |
 | **Layered Context** | Strategy → Product → Architecture hierarchy enables smart relevance |
 | **Lazy Initialization** | Index builds on-demand, not at startup. Fast `git clone`, fast first run. |
-| **Graceful Degradation** | Works without LanceDB (pattern matching), better with it (semantic search) |
+| **Graceful Degradation** | Works without index (pattern matching), better with it (semantic + graph search) |
 | **Native Node.js** | No Python dependencies, pure JS/TS stack for easier installation. |
 
 ---
@@ -349,10 +353,11 @@ Learned from production AI knowledge systems:
 
 | Requirement  | Version                         | Purpose                        |
 | ------------ | ------------------------------- | ------------------------------ |
-| Node.js      | ≥18.0.0                         | CLI and tooling                |
-| Python       | ≥3.9                            | ChromaDB vector database       |
+| Node.js      | ≥18.0.0                         | CLI, embeddings, and database  |
 | Git          | Any recent version              | Version control                |
 | AI Assistant | Claude, GPT, Gemini, or any LLM | Context consumption            |
+
+Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) - no Python or Docker required.
 
 ---
 
@@ -364,12 +369,15 @@ Learned from production AI knowledge systems:
 - [x] Claude Code skill (`/accrete.decide`) with LLM-assisted decision creation
 - [x] Basic context injection (`/accrete.inject`) into CLAUDE.md
 
-### Phase 2: Intelligence (LanceDB) — In Progress
-- [x] Local LanceDB integration (Node.js) for semantic indexing
+### Phase 2: Intelligence (Kuzu) ✓
+- [x] Local Kuzu graph database (Node.js) for unified storage and search
 - [x] Claude Code skill (`/accrete.search`) for semantic search with natural language
 - [x] Local embeddings with Transformers.js (Xenova/all-MiniLM-L6-v2)
-- [ ] Hybrid search (vector + keyword + reranking)
-- [ ] Automatic relevance detection based on file context
+- [x] Graph-based relationship tracking (supersedes, references, enables)
+- [x] Impact analysis (`accrete impact`) - what decisions depend on this?
+- [x] Decision chain traversal (`accrete chain`) - trace decision lineage
+- [x] Path finding between decisions (`accrete path`)
+- [x] Search with relationships (`accrete search --with-references`)
 - [ ] Decision conflict detection
 - [ ] Deprecation suggestions based on age and references
 
@@ -382,9 +390,9 @@ Learned from production AI knowledge systems:
 ### Phase 4: Web Interface
 - [ ] React-based dashboard for decision browsing
 - [ ] Decision timeline and relationship visualization
-- [ ] Search interface with hybrid search results
+- [ ] Search interface with semantic and graph search results
 - [ ] Decision lifecycle management (create, supersede, deprecate)
-- [ ] Real-time sync with `.decisions/` directory and ChromaDB
+- [ ] Real-time sync with `.decisions/` directory and Kuzu graph database
 
 ### Phase 5: Ecosystem & Integrations
 - [ ] **Spec-Kit Integration**: Seamless workflow with `/speckit.specify`, `/speckit.plan`, `/speckit.implement`

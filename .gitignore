@@ -35,5 +35,8 @@ coverage/
 # Github Speckit
 specs/
 
-# LanceDB vector database
+# LanceDB vector database (legacy)
 .lancedb/
+
+# Kuzu graph database
+.kuzu/

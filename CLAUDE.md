@@ -11,6 +11,8 @@ Auto-generated from all feature plans. Last updated: 2025-12-26
 - Filesystem - reads `.decisions/**/*.md`, writes to `CLAUDE.md` and `.accrete/injection-state.yml` (003-context-injection)
 - TypeScript 5.x, Node.js 18+ (LTS) + Kuzu (graph DB), Transformers.js (embeddings), Commander.js (CLI) (005-kuzu-graph-database)
 - `.kuzu/` directory (embedded graph database, git-ignorable) (005-kuzu-graph-database)
+- TypeScript 5.3+, Node.js 18+ (LTS) + Commander.js (CLI), Kuzu (graph DB), @huggingface/transformers (embeddings), chalk (terminal styling) (006-decision-conflict-detection)
+- Kuzu graph database (`.kuzu/` directory), dismissed conflicts in `.accrete/conflicts.yml` (006-decision-conflict-detection)
 
 - (001-decision-record-templates)
 
@@ -31,6 +33,7 @@ tests/
 : Follow standard conventions
 
 ## Recent Changes
+- 006-decision-conflict-detection: Added TypeScript 5.3+, Node.js 18+ (LTS) + Commander.js (CLI), Kuzu (graph DB), @huggingface/transformers (embeddings), chalk (terminal styling)
 - 005-kuzu-graph-database: Added TypeScript 5.x, Node.js 18+ (LTS) + Kuzu (graph DB), Transformers.js (embeddings), Commander.js (CLI)
 - 003-context-injection: Added Markdown (Claude Code skill) + existing TypeScript services for reference + None - pure Claude Code skill using Read/Write/Glob tools
 

@@ -177,6 +177,42 @@ The skill:
 - Tracks injection state for change detection
 - Preserves existing CLAUDE.md content outside markers
 
+### `accrete conflict`
+
+Detect and manage conflicts between decision records:
+
+```bash
+# Scan all decisions for conflicts
+accrete conflict scan                    # Find all conflicts
+accrete conflict scan --type semantic    # Filter by conflict type
+accrete conflict scan --severity critical # Filter by severity
+accrete conflict scan --include-dismissed # Include dismissed conflicts
+
+# Check a specific decision
+accrete conflict check ADR-001           # Check for conflicts involving ADR-001
+accrete conflict check ADR-001 --strict  # Fail on any conflict (not just critical)
+
+# Manage dismissed conflicts
+accrete conflict dismiss <conflict-id> --reason "Justification here"
+accrete conflict list                    # List all dismissed conflicts
+accrete conflict restore <conflict-id>   # Restore a dismissed conflict
+```
+
+**Conflict Types:**
+| Type | Description |
+|------|-------------|
+| `semantic` | Contradictory technical positions (e.g., "use PostgreSQL" vs "avoid PostgreSQL") |
+| `status` | Active decision references deprecated/superseded decision |
+| `structural` | Circular supersession chains (A supersedes B supersedes A) |
+| `scope` | Overlapping tags/areas without explicit relationship |
+
+**Severity Levels:**
+| Severity | Action Required |
+|----------|-----------------|
+| `critical` | Immediate attention - blocks deployment |
+| `warning` | Should be addressed - may cause confusion |
+| `info` | Awareness item - consider reviewing |
+
 ---
 
 ## How It Works
@@ -233,6 +269,9 @@ context_injection:
 ```
 /accrete.search     →  Semantic search for decisions with natural language
                        Uses local embeddings (Xenova/all-MiniLM-L6-v2)
+
+accrete conflict    →  Detect and resolve decision conflicts
+                       scan, check, dismiss, list, restore
 ```
 
 **Coming Soon:**
@@ -274,10 +313,10 @@ Accrete follows a **local-first** philosophy. No cloud dependencies, no subscrip
                               ▼
 ┌─────────────────────────────────────────────────────────────────┐
 │                        accrete CLI                               │
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐  │
-│  │  Context    │  │   Search    │  │   Decision Lifecycle    │  │
-│  │  Injection  │  │ (Semantic)  │  │   Create/Supersede      │  │
-│  └─────────────┘  └─────────────┘  └─────────────────────────┘  │
+│  ┌───────────┐ ┌───────────┐ ┌────────────┐ ┌────────────────┐ │
+│  │ Context   │ │  Search   │ │ Conflict   │ │   Decision     │ │
+│  │ Injection │ │ (Semantic)│ │ Detection  │ │   Lifecycle    │ │
+│  └───────────┘ └───────────┘ └────────────┘ └────────────────┘ │
 └───────────────────────────┬─────────────────────────────────────┘
                             │
         ┌───────────────────┴───────────────────┐
@@ -316,6 +355,7 @@ Accrete uses [Kuzu](https://kuzudb.com), an embedded graph database with built-i
 | 🌳 **Repository-Native**    | No external services, everything in git       |
 | 🤖 **AI-First**             | Structured for machines, readable for humans  |
 | 🔌 **MCP Integration**      | Native Claude Code support via MCP protocol   |
+| 🔍 **Conflict Detection**   | Detect semantic, status, structural, scope conflicts |
 
 ---
 
@@ -378,7 +418,7 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [x] Decision chain traversal (`accrete chain`) - trace decision lineage
 - [x] Path finding between decisions (`accrete path`)
 - [x] Search with relationships (`accrete search --with-references`)
-- [ ] Decision conflict detection
+- [x] Decision conflict detection (scan, check, dismiss, restore)
 - [ ] Deprecation suggestions based on age and references
 
 ### Phase 3: MCP Integration

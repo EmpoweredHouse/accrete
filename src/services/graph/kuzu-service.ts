@@ -101,7 +101,7 @@ export class KuzuService implements IKuzuService {
 
     // Create database and connection
     this.db = new kuzu.default.Database(this.dbPath);
-    this.conn = new kuzu.default.Connection(this.db);
+    this.conn = new kuzu.default.Connection(this.db) as unknown as KuzuConnection;
 
     // Initialize schema
     await this.initializeSchema();

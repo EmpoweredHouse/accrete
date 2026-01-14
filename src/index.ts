@@ -13,6 +13,7 @@ import { registerIndexCommand } from './commands/index.js';
 import { registerImpactCommand } from './commands/impact.js';
 import { registerChainCommand } from './commands/chain.js';
 import { registerPathCommand } from './commands/path.js';
+import { registerConflictCommand } from './commands/conflict.js';
 
 // Get version from package.json
 const VERSION = '1.0.0';
@@ -47,6 +48,9 @@ registerChainCommand(program);
 
 // T059: Register path command
 registerPathCommand(program);
+
+// T025: Register conflict command group
+registerConflictCommand(program);
 
 // Parse arguments and run
 program.parse(process.argv);

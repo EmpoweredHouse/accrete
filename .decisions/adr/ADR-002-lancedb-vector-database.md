@@ -2,12 +2,12 @@
 type: adr
 number: 002
 title: "Use LanceDB as Local Vector Database for Semantic Indexing"
-status: accepted
+status: superseded
 date: 2025-12-28
 authors:
   - "Accrete Team"
 supersedes:
-superseded_by:
+superseded_by: ADR-005
 tags:
   - vector-database
   - semantic-search

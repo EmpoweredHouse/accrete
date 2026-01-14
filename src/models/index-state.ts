@@ -49,7 +49,7 @@ export const INDEX_STATE_VERSION = '1.0.0';
 /**
  * Default state file location
  */
-export const INDEX_STATE_FILE = '.lancedb/_state.json';
+export const INDEX_STATE_FILE = '.kuzu/_state.json';
 
 /**
  * Create initial empty index state

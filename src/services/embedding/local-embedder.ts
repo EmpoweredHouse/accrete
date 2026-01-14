@@ -6,7 +6,7 @@
  */
 
 import type { EmbeddingService } from './embedding-service.js';
-import { VECTOR_DIMENSIONS } from '../../models/decision-vector.js';
+import { VECTOR_DIMENSIONS } from '../../models/decision-node.js';
 
 // Dynamic import for transformers to handle ESM
 type Pipeline = Awaited<ReturnType<typeof import('@huggingface/transformers')['pipeline']>>;

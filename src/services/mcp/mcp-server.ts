@@ -69,11 +69,29 @@ export class AccreteMcpServer {
       decisionsLoaded: 0,
     };
 
-    // Create MCP server instance
-    this.server = new McpServer({
-      name: 'accrete',
-      version: '1.0.0',
-    });
+    // Create MCP server instance with instructions for Claude Code auto-discovery
+    this.server = new McpServer(
+      {
+        name: 'accrete',
+        version: '1.0.0',
+      },
+      {
+        instructions: `Use this server to access project decision records (ADRs, PDRs, SDRs) that document architectural choices, product decisions, and strategic directions.
+
+**Auto-use this server when:**
+- Making architectural or technology decisions
+- Before implementing significant features or changes
+- When past context about project decisions would inform current work
+- Discussing system design, patterns, or trade-offs
+
+**Available tools:**
+- accrete_query: Semantic search across all decisions
+- accrete_context: Get contextual summary for a topic
+- accrete_get_decision: Retrieve specific decision by ID (e.g., ADR-001)
+- accrete_list_decisions: Browse decisions with filtering
+- accrete_create_decision: Record new decisions from conversation`,
+      }
+    );
   }
 
   /**

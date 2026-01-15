@@ -12,6 +12,7 @@
   <a href="#quick-start">Quick Start</a> •
   <a href="#cli-commands">CLI Commands</a> •
   <a href="#how-it-works">How It Works</a> •
+  <a href="docs/MCP.md">MCP Setup</a> •
   <a href="#features">Features</a> •
   <a href="#roadmap">Roadmap</a>
 </p>
@@ -421,11 +422,13 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [x] Decision conflict detection (scan, check, dismiss, restore)
 - [ ] Deprecation suggestions based on age and references
 
-### Phase 3: MCP Integration
-- [ ] MCP server for Claude Code (`accrete-mcp`)
-- [ ] Slash commands (`/accrete.context`, `/accrete.query`)
-- [ ] Real-time context injection during sessions
-- [ ] Decision creation from conversation context
+### Phase 3: MCP Integration ✓
+- [x] MCP server for Claude Code (`accrete mcp start`)
+- [x] MCP tools (`accrete_query`, `accrete_context`, `accrete_create_decision`)
+- [x] Real-time context injection via MCP resources
+- [x] Decision creation from conversation context
+- [x] File watching for live updates
+- See [MCP Setup Guide](docs/MCP.md) for configuration instructions
 
 ### Phase 4: Web Interface
 - [ ] React-based dashboard for decision browsing

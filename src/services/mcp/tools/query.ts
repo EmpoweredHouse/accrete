@@ -70,11 +70,11 @@ async function executeQuery(
 ): Promise<ToolResult> {
   mcpLogger.debug('Executing accrete_query', { query: input.query, type: input.type, limit: input.limit });
 
-  try {
-    // Initialize services
-    const indexService = new IndexService(basePath);
-    const searchService = new SearchService(indexService);
+  // Initialize services outside try block for proper cleanup
+  const indexService = new IndexService(basePath);
+  const searchService = new SearchService(indexService);
 
+  try {
     // Initialize the index
     const initResult = await indexService.initialize();
     if (!initResult.success) {
@@ -146,9 +146,6 @@ async function executeQuery(
       query: input.query,
     };
 
-    // Clean up
-    await indexService.close();
-
     return {
       content: [{ type: 'text', text }],
       structuredContent: structuredContent as unknown as Record<string, unknown>,
@@ -156,10 +153,28 @@ async function executeQuery(
   } catch (error) {
     mcpLogger.error('Query tool error', {
       error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
     });
-    return errorResult(
-      error instanceof Error ? error.message : 'Failed to execute search query',
-    );
+
+    // Provide more specific error messages
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes('ENOENT') || message.includes('not found')) {
+      return errorResult('Decision files not found. Ensure .decisions/ directory exists.');
+    }
+    if (message.includes('embedding') || message.includes('pipeline')) {
+      return errorResult('Embedding model failed to load. Check network connection and try again.');
+    }
+    if (message.includes('kuzu') || message.includes('database')) {
+      return errorResult('Graph database error. Try running \'accrete index rebuild\'.');
+    }
+    return errorResult(message || 'Failed to execute search query');
+  } finally {
+    // Always clean up resources
+    try {
+      await indexService.close();
+    } catch {
+      // Ignore cleanup errors
+    }
   }
 }
 

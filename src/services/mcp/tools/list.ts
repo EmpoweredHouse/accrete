@@ -69,9 +69,10 @@ async function executeList(
     offset: input.offset,
   });
 
+  // Initialize services outside try block for proper cleanup
+  const indexService = new IndexService(basePath);
+
   try {
-    // Initialize services
-    const indexService = new IndexService(basePath);
     const initResult = await indexService.initialize();
 
     if (!initResult.success) {
@@ -135,9 +136,6 @@ async function executeList(
       limit: input.limit,
     };
 
-    // Clean up
-    await indexService.close();
-
     return {
       content: [{ type: 'text', text }],
       structuredContent: structuredContent as unknown as Record<string, unknown>,
@@ -145,10 +143,22 @@ async function executeList(
   } catch (error) {
     mcpLogger.error('List tool error', {
       error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
     });
-    return errorResult(
-      error instanceof Error ? error.message : 'Failed to list decisions',
-    );
+
+    // Provide more specific error messages
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes('kuzu') || message.includes('database')) {
+      return errorResult('Graph database error. Try running \'accrete index rebuild\'.');
+    }
+    return errorResult(message || 'Failed to list decisions');
+  } finally {
+    // Always clean up resources
+    try {
+      await indexService.close();
+    } catch {
+      // Ignore cleanup errors
+    }
   }
 }
 

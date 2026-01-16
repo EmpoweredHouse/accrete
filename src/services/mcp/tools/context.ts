@@ -116,11 +116,11 @@ async function executeContext(
 ): Promise<ToolResult> {
   mcpLogger.debug('Executing accrete_context', { topic: input.topic, scope: input.scope });
 
-  try {
-    // Initialize services
-    const indexService = new IndexService(basePath);
-    const searchService = new SearchService(indexService);
+  // Initialize services outside try block for proper cleanup
+  const indexService = new IndexService(basePath);
+  const searchService = new SearchService(indexService);
 
+  try {
     // Initialize the index
     const initResult = await indexService.initialize();
     if (!initResult.success) {
@@ -233,19 +233,31 @@ async function executeContext(
 
     const text = lines.join('\n');
 
-    // Clean up
-    await indexService.close();
-
     return {
       content: [{ type: 'text', text }],
     };
   } catch (error) {
     mcpLogger.error('Context tool error', {
       error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : undefined,
     });
-    return errorResult(
-      error instanceof Error ? error.message : 'Failed to generate context',
-    );
+
+    // Provide more specific error messages
+    const message = error instanceof Error ? error.message : String(error);
+    if (message.includes('embedding') || message.includes('pipeline')) {
+      return errorResult('Embedding model failed to load. Check network connection and try again.');
+    }
+    if (message.includes('kuzu') || message.includes('database')) {
+      return errorResult('Graph database error. Try running \'accrete index rebuild\'.');
+    }
+    return errorResult(message || 'Failed to generate context');
+  } finally {
+    // Always clean up resources
+    try {
+      await indexService.close();
+    } catch {
+      // Ignore cleanup errors
+    }
   }
 }
 

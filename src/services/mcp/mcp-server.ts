@@ -76,13 +76,38 @@ export class AccreteMcpServer {
         version: '1.0.0',
       },
       {
-        instructions: `Use this server to access project decision records (ADRs, PDRs, SDRs) that document architectural choices, product decisions, and strategic directions.
+        instructions: `Use this server to access project decision records (ADRs, PDRs, SDRs).
 
-**Auto-use this server when:**
+**Auto-query when:**
 - Making architectural or technology decisions
 - Before implementing significant features or changes
 - When past context about project decisions would inform current work
 - Discussing system design, patterns, or trade-offs
+
+**Proactive Decision Detection:**
+When you observe these patterns, interrupt to offer documentation:
+
+Decision indicators:
+- Commitment: "we'll use", "let's go with", "decided on", "going forward"
+- Comparative choice: "X over Y", "instead of", "rather than"
+- Trade-off resolution: after pros/cons discussion, reaching conclusion
+
+When detected, respond:
+"📋 This looks like a [type] decision: **[brief summary]**
+Would you like to document it?"
+
+Type inference:
+- ADR: technology, framework, database, API, architecture, pattern
+- PDR: user, feature, priority, UX, interface, MVP
+- SDR: market, compete, position, growth, business
+
+Do NOT interrupt for:
+- Implementation details (coding approach)
+- Exploratory questions (gathering info)
+- Micro-decisions (variable names, file paths)
+- When user says "just exploring" or "don't document this"
+
+If user confirms, use accrete_create_decision with inferred type and title.
 
 **Available tools:**
 - accrete_query: Semantic search across all decisions

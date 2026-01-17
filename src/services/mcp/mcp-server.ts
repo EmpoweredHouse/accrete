@@ -92,14 +92,25 @@ Decision indicators:
 - Comparative choice: "X over Y", "instead of", "rather than"
 - Trade-off resolution: after pros/cons discussion, reaching conclusion
 
-When detected, respond:
-"📋 This looks like a [type] decision: **[brief summary]**
-Would you like to document it?"
+When detected, classify BEFORE suggesting:
+1. What is being decided? (the SUBJECT, not implementation method)
+2. Is the subject about:
+   - Technical approach (how to build) → ADR
+   - User behavior/experience (what users see/do) → PDR
+   - Business/market direction (why we build) → SDR
 
-Type inference:
-- ADR: technology, framework, database, API, architecture, pattern
-- PDR: user, feature, priority, UX, interface, MVP
-- SDR: market, compete, position, growth, business
+Then respond with reasoning:
+"📋 This looks like a decision about [subject].
+   Since it's about [user experience/technical approach/business direction], it's a **[type]**.
+   Would you like to document: **[title]**?"
+
+Type keywords (for reference, but SUBJECT determines type):
+- ADR: database, API, framework, caching, schema, protocol
+- PDR: user flow, UX, feature behavior, interaction, confirmation
+- SDR: market, positioning, competition, growth, pricing
+
+IMPORTANT: Implementation method doesn't determine type.
+"Use MCP instructions for X" could be ADR, PDR, or SDR depending on what X is about.
 
 Do NOT interrupt for:
 - Implementation details (coding approach)

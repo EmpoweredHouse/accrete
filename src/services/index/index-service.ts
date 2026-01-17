@@ -129,7 +129,8 @@ export class IndexService implements IIndexService {
     this.embeddingService = embeddingService || LocalEmbedder.getInstance();
     this.documentProcessor = documentProcessor || new DocumentProcessor(rootDir);
     this.relationshipExtractor = relationshipExtractor || new RelationshipExtractor();
-    this.kuzuService = kuzuService || new KuzuService(rootDir);
+    // T059: Use singleton instance for performance optimization
+    this.kuzuService = kuzuService || KuzuService.getInstance(rootDir);
   }
 
   /**

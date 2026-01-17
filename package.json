@@ -35,10 +35,13 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
+    "@modelcontextprotocol/sdk": "^1.25.0",
     "chalk": "^5.3.0",
+    "chokidar": "^3.6.0",
     "commander": "^12.0.0",
     "js-yaml": "^4.1.0",
-    "kuzu": "^0.11.3"
+    "kuzu": "^0.11.3",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",

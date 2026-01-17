@@ -71,12 +71,52 @@ export interface IKuzuService {
 
 /**
  * KuzuService implementation
+ *
+ * T059: Implements singleton pattern per root directory to avoid
+ * repeated database connections across MCP tool calls.
  */
 export class KuzuService implements IKuzuService {
+  private static instances: Map<string, KuzuService> = new Map();
+
   private db: KuzuDatabase | null = null;
   private conn: KuzuConnection | null = null;
   private readonly dbPath: string;
   private initialized = false;
+
+  /**
+   * T059: Get singleton instance for a given root directory.
+   * Reuses database connections across multiple service calls.
+   */
+  static getInstance(rootDir: string = process.cwd()): KuzuService {
+    const normalizedPath = rootDir.replace(/\/$/, ''); // Remove trailing slash
+    if (!KuzuService.instances.has(normalizedPath)) {
+      KuzuService.instances.set(normalizedPath, new KuzuService(normalizedPath));
+    }
+    return KuzuService.instances.get(normalizedPath)!;
+  }
+
+  /**
+   * T059: Reset singleton instance (for testing or cleanup)
+   */
+  static resetInstance(rootDir?: string): void {
+    if (rootDir) {
+      const normalizedPath = rootDir.replace(/\/$/, '');
+      const instance = KuzuService.instances.get(normalizedPath);
+      if (instance) {
+        // Remove from map first, then close
+        KuzuService.instances.delete(normalizedPath);
+        // Don't await - just trigger cleanup
+        instance.forceClose().catch(() => {});
+      }
+    } else {
+      // Reset all instances - copy to array first to avoid mutation during iteration
+      const instances = Array.from(KuzuService.instances.values());
+      KuzuService.instances.clear();
+      for (const instance of instances) {
+        instance.forceClose().catch(() => {});
+      }
+    }
+  }
 
   constructor(rootDir: string = process.cwd()) {
     this.dbPath = join(rootDir, '.kuzu', 'accrete.db');
@@ -171,9 +211,28 @@ export class KuzuService implements IKuzuService {
 
   /**
    * Close database connection
-   * Must be called before process exit to prevent segfault from native bindings
+   *
+   * T059: For singleton instances, this is a no-op to keep connections alive
+   * across multiple tool calls. Use resetInstance() to force close.
    */
   async close(): Promise<void> {
+    // Check if this instance is in the singleton map - if so, don't close
+    for (const instance of KuzuService.instances.values()) {
+      if (instance === this) {
+        // This is a singleton instance - keep it alive
+        return;
+      }
+    }
+
+    // Not a singleton - actually close
+    await this.forceClose();
+  }
+
+  /**
+   * Force close the database connection (used by resetInstance)
+   * @internal
+   */
+  async forceClose(): Promise<void> {
     // Close connection first (it depends on database)
     if (this.conn) {
       try {

@@ -1,42 +1,74 @@
-# accrete Development Guidelines
+# Accrete Development Guidelines
 
-Auto-generated from all feature plans. Last updated: 2025-12-26
+## What We're Building
 
-## Active Technologies
-- Markdown with YAML frontmatter + None (pure markdown templates) (001-decision-record-templates)
-- Filesystem (`.decisions/` directory with type subdirectories) (001-decision-record-templates)
-- TypeScript 5.x, Node.js 18+ (LTS) + Commander.js (CLI framework), js-yaml (YAML parsing), chalk (terminal styling), inquirer (interactive prompts) (002-cli-decision-management)
-- Filesystem - Markdown files with YAML frontmatter in `.decisions/` and `.accrete/` directories (002-cli-decision-management)
-- Markdown (Claude Code skill) + existing TypeScript services for reference + None - pure Claude Code skill using Read/Write/Glob tools (003-context-injection)
-- Filesystem - reads `.decisions/**/*.md`, writes to `CLAUDE.md` and `.accrete/injection-state.yml` (003-context-injection)
-- TypeScript 5.x, Node.js 18+ (LTS) + Kuzu (graph DB), Transformers.js (embeddings), Commander.js (CLI) (005-kuzu-graph-database)
-- `.kuzu/` directory (embedded graph database, git-ignorable) (005-kuzu-graph-database)
-- TypeScript 5.3+, Node.js 18+ (LTS) + Commander.js (CLI), Kuzu (graph DB), @huggingface/transformers (embeddings), chalk (terminal styling) (006-decision-conflict-detection)
-- Kuzu graph database (`.kuzu/` directory), dismissed conflicts in `.accrete/conflicts.yml` (006-decision-conflict-detection)
+**Accrete is an AI Library** - a decision record management system designed for AI-assisted development workflows. It provides:
 
-- (001-decision-record-templates)
+- **Decision Records**: ADRs (Architecture), PDRs (Product), SDRs (Strategy)
+- **MCP Server**: Exposes decisions to AI assistants via Model Context Protocol
+- **Graph Database**: Kuzu for relationships and semantic search (with local embeddings)
+- **Claude Code Skills**: `/accrete.decide`, `/accrete.inject`, `/accrete.search`
+
+Keep this context in mind when editing files - we're building tooling for AI assistants, not a traditional web app.
+
+## Tech Stack
+
+- **Runtime**: Node.js 18+ (LTS), TypeScript 5.3+
+- **CLI**: Commander.js, chalk, inquirer
+- **Database**: Kuzu (graph + vector search)
+- **Embeddings**: @huggingface/transformers (local, no API calls)
+- **MCP**: @modelcontextprotocol/sdk with stdio transport
 
 ## Project Structure
 
-```text
-backend/
-frontend/
-tests/
+```
+src/
+  commands/       # CLI commands (init, decide, status, mcp)
+  services/
+    mcp/          # MCP server implementation
+    graph/        # Kuzu graph database (includes vector search)
+  models/         # TypeScript types and schemas
+  utils/          # Shared utilities
+templates/
+  claude-commands/  # Source of truth for Claude Code skills
+  decision-templates/  # ADR/PDR/SDR templates
+.decisions/       # Project's own decision records
+.claude/commands/ # Installed Claude Code skills (copied from templates)
 ```
 
-## Commands
+## Claude Commands Workflow
 
-# Add commands for 
+**IMPORTANT**: When updating Claude Code skills:
+
+1. **Edit templates first**: `templates/claude-commands/*.md`
+2. **Install from templates**: Copy to `.claude/commands/`
+3. **Never edit `.claude/commands/` directly** - changes will be lost
+
+This ensures templates stay in sync and new projects get the latest skills.
 
 ## Code Style
 
-: Follow standard conventions
-
-## Recent Changes
-- 006-decision-conflict-detection: Added TypeScript 5.3+, Node.js 18+ (LTS) + Commander.js (CLI), Kuzu (graph DB), @huggingface/transformers (embeddings), chalk (terminal styling)
-- 005-kuzu-graph-database: Added TypeScript 5.x, Node.js 18+ (LTS) + Kuzu (graph DB), Transformers.js (embeddings), Commander.js (CLI)
-- 003-context-injection: Added Markdown (Claude Code skill) + existing TypeScript services for reference + None - pure Claude Code skill using Read/Write/Glob tools
-
+- TypeScript strict mode
+- ESM modules (`.js` extensions in imports)
+- Zod for runtime validation
+- Prefer composition over inheritance
 
 <!-- MANUAL ADDITIONS START -->
 <!-- MANUAL ADDITIONS END -->
+
+<!-- ACCRETE CONTEXT START -->
+## Decision Records (via Accrete MCP)
+
+This project uses Accrete for decision record management.
+
+**Available via MCP tools:**
+- `accrete_query` - Semantic search across decisions
+- `accrete_list_decisions` - Browse all decisions with filtering
+- `accrete_get_decision` - Retrieve specific decision by ID (e.g., ADR-001)
+- `accrete_context` - Get contextual summary for a topic
+- `accrete_create_decision` - Record new decisions
+
+**Decision counts:** 8 ADRs, 5 PDRs, 2 SDRs
+
+Query decisions when making architectural, product, or strategic choices.
+<!-- ACCRETE CONTEXT END -->

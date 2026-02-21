@@ -7,7 +7,7 @@
 - **Decision Records**: ADRs (Architecture), PDRs (Product), SDRs (Strategy)
 - **MCP Server**: Exposes decisions to AI assistants via Model Context Protocol
 - **Graph Database**: Kuzu for relationships and semantic search (with local embeddings)
-- **Claude Code Skills**: `/accrete.decide`, `/accrete.inject`, `/accrete.search`
+- **Claude Code Skills**: `/accrete:decide`, `/accrete:inject`, `/accrete:search`
 
 Keep this context in mind when editing files - we're building tooling for AI assistants, not a traditional web app.
 
@@ -40,9 +40,9 @@ templates/
 
 **IMPORTANT**: When updating Claude Code skills:
 
-1. **Edit templates first**: `templates/claude-commands/*.md`
-2. **Install from templates**: Copy to `.claude/commands/`
-3. **Never edit `.claude/commands/` directly** - changes will be lost
+1. **Edit templates first**: `templates/claude-commands/accrete/*.md`
+2. **Install from templates**: Copy to `.claude/commands/accrete/`
+3. **Never edit `.claude/commands/accrete/` directly** - changes will be lost
 
 This ensures templates stay in sync and new projects get the latest skills.
 

@@ -1,12 +1,12 @@
-# /accrete.decide - Create Decision Records with LLM Assistance
+# /accrete:decide - Create Decision Records with LLM Assistance
 
 Create structured decision records (ADR, PDR, SDR) with intelligent guidance and comprehensive documentation.
 
 ## Usage
 
 ```
-/accrete.decide --type <type> <title>
-/accrete.decide  # Guided discovery mode
+/accrete:decide --type <type> <title>
+/accrete:decide  # Guided discovery mode
 ```
 
 ### Arguments
@@ -208,8 +208,8 @@ After creating the decision, offer helpful next steps:
 > 1. **Review the record**: Open `.decisions/{type}/{filename}` to review and refine
 > 2. **Mark as accepted**: Update the `status` field when the decision is finalized
 > 3. **Related decisions**:
->    - Run `/accrete.decide --type adr "..."` for technical decisions enabled by this
->    - Run `/accrete.decide --type pdr "..."` for product decisions enabled by this
+>    - Run `/accrete:decide --type adr "..."` for technical decisions enabled by this
+>    - Run `/accrete:decide --type pdr "..."` for product decisions enabled by this
 > 4. **Commit the record**: `git add .decisions/ && git commit -m "Add {TYPE}-{NNN}: {title}"`
 > 5. **View status**: Run `accrete status` to see your decision record counts
 
@@ -225,7 +225,7 @@ After creating the decision, offer helpful next steps:
 
 ## Example Interaction
 
-**User**: `/accrete.decide --type adr "Use PostgreSQL for Primary Database"`
+**User**: `/accrete:decide --type adr "Use PostgreSQL for Primary Database"`
 
 **Assistant**:
 > I'll help you document this architecture decision about using PostgreSQL.

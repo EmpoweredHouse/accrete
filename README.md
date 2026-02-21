@@ -27,28 +27,30 @@
 
 ## The Problem
 
-Your AI coding assistant is brilliant—but it forgets everything the moment the session ends.
+The bottleneck in software delivery has shifted. Code production is no longer the constraint — specification, architectural coherence, and domain knowledge are.
 
-Every morning, you start over:
-- 🔄 Re-explain the architecture
-- 🔄 Re-justify the decisions
-- 🔄 Re-teach the patterns your team spent months discovering
+OpenAI's Codex team [shipped a million-line product](https://openai.com/index/harness-engineering/) with zero manually-written code. Three engineers drove 1,500 PRs in five months. Their most important finding:
 
-Meanwhile, your hard-won knowledge lives scattered across:
+> *"From the agent's point of view, anything it can't access in-context while running effectively doesn't exist."*
+
+Every architectural decision, trade-off, and rationale needs to live in the repository — structured, searchable, and legible to agents. But in most teams, this knowledge is scattered across:
+
 - 💬 Slack threads no one can find
 - 📝 Meeting notes no one reads
 - 🧠 The head of that engineer who left six months ago
 - 📄 README files outdated the day they were written
 
-**The result?** Teams make the same mistakes repeatedly. AI assistants give confidently wrong advice. Architectural decisions get reversed because no one remembers why they were made.
+**The result?** Agents replicate bad patterns because they can't see the decisions that shaped the codebase. Architectural choices get reversed because no one — human or AI — remembers why they were made. Human taste, captured nowhere, is lost on every PR.
 
 ---
 
 ## The Solution
 
-**The repository itself becomes the memory.**
+**The repository becomes the system of record. Decisions become infrastructure.**
 
-Not a separate wiki. Not an external database. The repository—version-controlled, portable, forkable, and permanent.
+Not a wiki. Not a Google Doc. Version-controlled decision records that live in the repository — portable, forkable, and permanent. An MCP server makes them semantically searchable by AI agents in real-time. A graph database tracks how decisions relate to each other.
+
+Accrete implements the **context engineering** layer for decisions — the part of the development harness that ensures agents understand not just *what* the code does, but *why it was built that way*.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -56,16 +58,18 @@ Not a separate wiki. Not an external database. The repository—version-controll
 │   📋 STRATEGY      →    📦 PRODUCT      →    🏗️ ARCHITECTURE │
 │   Why we exist          What we build        How we build   │
 │                                                             │
-│   Vision                PRDs                 ADRs           │
-│   Business Model        User Stories         Tech Decisions │
-│   Market Context        Feature Specs        Patterns       │
+│   SDRs                  PDRs                 ADRs           │
+│   Vision & Model        Feature Specs        Tech Decisions │
+│   Market Context        User Stories         Patterns       │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
                               ↓
-                    🤖 AI Context Injection
+              🤖 MCP Server + Kuzu Graph Database
                               ↓
-                Every session starts informed
+         Agents query decisions semantically, in real-time
 ```
+
+Human taste is captured once and enforced continuously. Every session starts informed. Every decision compounds.
 
 ---
 
@@ -90,15 +94,15 @@ Then in **Claude Code**, create decision records and inject context:
 
 ```
 # Create decision records with LLM assistance
-/accrete.decide --type adr "Use PostgreSQL for primary database"
-/accrete.decide --type pdr "Mobile-first approach"
-/accrete.decide --type sdr "Open source strategy"
+/accrete:decide --type adr "Use PostgreSQL for primary database"
+/accrete:decide --type pdr "Mobile-first approach"
+/accrete:decide --type sdr "Open source strategy"
 
 # Or let the LLM guide you to the right type
-/accrete.decide
+/accrete:decide
 
 # Inject decisions into CLAUDE.md for AI context
-/accrete.inject
+/accrete:inject
 ```
 
 ---
@@ -145,13 +149,13 @@ Decision Records
 Total: 6 decisions
 ```
 
-### `/accrete.decide` (Claude Code Skill)
+### `/accrete:decide` (Claude Code Skill)
 
 Create decision records with LLM assistance:
 
 ```
-/accrete.decide --type adr "Use PostgreSQL"   # Specify type
-/accrete.decide                                # Guided discovery
+/accrete:decide --type adr "Use PostgreSQL"   # Specify type
+/accrete:decide                                # Guided discovery
 ```
 
 The skill:
@@ -160,16 +164,16 @@ The skill:
 - Asks clarifying questions about alternatives and consequences
 - Generates complete decision records with proper numbering
 
-### `/accrete.inject` (Claude Code Skill)
+### `/accrete:inject` (Claude Code Skill)
 
 Inject decision summaries into CLAUDE.md for AI context:
 
 ```
-/accrete.inject                    # Inject all accepted decisions
-/accrete.inject --status           # Check if context is current
-/accrete.inject --type adr         # Inject only ADRs
-/accrete.inject --include-proposed # Include proposed decisions
-/accrete.inject --all              # Include all statuses
+/accrete:inject                    # Inject all accepted decisions
+/accrete:inject --status           # Check if context is current
+/accrete:inject --type adr         # Inject only ADRs
+/accrete:inject --include-proposed # Include proposed decisions
+/accrete:inject --all              # Include all statuses
 ```
 
 The skill:
@@ -259,16 +263,16 @@ context_injection:
 
 **Available Now:**
 ```
-/accrete.decide     →  Create decision record with LLM assistance
+/accrete:decide     →  Create decision record with LLM assistance
                        Supports --type adr|pdr|sdr or guided discovery
 
-/accrete.inject     →  Inject decision summaries into CLAUDE.md
+/accrete:inject     →  Inject decision summaries into CLAUDE.md
                        Supports --status, --type, --include-proposed, --all
 ```
 
 **Available Now:**
 ```
-/accrete.search     →  Semantic search for decisions with natural language
+/accrete:search     →  Semantic search for decisions with natural language
                        Uses local embeddings (Xenova/all-MiniLM-L6-v2)
 
 accrete conflict    →  Detect and resolve decision conflicts
@@ -277,18 +281,18 @@ accrete conflict    →  Detect and resolve decision conflicts
 
 **Coming Soon:**
 ```
-/accrete.supersede  →  Update decision with new learning
+/accrete:supersede  →  Update decision with new learning
 ```
 
 ### 📝 Decision Templates
 
-Decision records are created via the `/accrete.decide` Claude Code skill, which uses LLM assistance to help you document decisions comprehensively:
+Decision records are created via the `/accrete:decide` Claude Code skill, which uses LLM assistance to help you document decisions comprehensively:
 
 ```
 # In Claude Code
-/accrete.decide --type adr "Use PostgreSQL for primary database"
-/accrete.decide --type pdr "Mobile-first approach"
-/accrete.decide --type sdr "Open source strategy"
+/accrete:decide --type adr "Use PostgreSQL for primary database"
+/accrete:decide --type pdr "Mobile-first approach"
+/accrete:decide --type sdr "Open source strategy"
 ```
 
 Each template includes:
@@ -362,10 +366,11 @@ Accrete uses [Kuzu](https://kuzudb.com), an embedded graph database with built-i
 
 ## Design Philosophy
 
-Learned from production AI knowledge systems:
+Built for agent-first development, informed by production harness engineering:
 
 | Principle | Implementation |
 | --------- | -------------- |
+| **Agent Legibility** | Decisions structured for machine consumption. MCP server enables real-time semantic queries. Agents reason about architectural context without human mediation. |
 | **Git = Source of Truth** | Kuzu graph database is a cache that rebuilds from `.decisions/`. No sync issues, no migrations. |
 | **Graph + Vector Search** | Combine semantic similarity with relationship traversal for intelligent results |
 | **Layered Context** | Strategy → Product → Architecture hierarchy enables smart relevance |
@@ -377,16 +382,18 @@ Learned from production AI knowledge systems:
 
 ## The Compound Effect
 
+OpenAI's key insight about agent failures: *"The fix was almost never 'try harder.' Human engineers always asked: 'what capability is missing, and how do we make it both legible and enforceable for the agent?'"*
+
+Accrete turns that fix-the-environment loop into a permanent record:
+
 | Session | Without Accrete                             | With Accrete                             |
 | :-----: | ------------------------------------------- | ---------------------------------------- |
-|  **1**  | Explain architecture from scratch           | AI reads ADRs, understands patterns      |
-| **10**  | Still explaining basics                     | AI operates as informed team member      |
+|  **1**  | Explain architecture from scratch           | Agent queries ADRs, understands patterns |
+| **10**  | Still explaining basics                     | Agent operates as informed team member   |
 | **50**  | Knowledge scattered, inconsistent decisions | Compound knowledge, consistent evolution |
 | **100** | New hire takes months to onboard            | Full context in first `git clone`        |
 
-**The math:**
-- Traditional: Each session costs ~same context-building effort
-- Accrete: Each session benefits from all prior sessions
+Every decision documented makes the next decision easier. Every agent failure fixed at the decision level prevents the same failure across every future task.
 
 ---
 
@@ -407,12 +414,12 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 ### Phase 1: Foundation ✓
 - [x] Decision record templates (ADR, PDR, SDR)
 - [x] CLI for decision management (`accrete init`, `accrete status`)
-- [x] Claude Code skill (`/accrete.decide`) with LLM-assisted decision creation
-- [x] Basic context injection (`/accrete.inject`) into CLAUDE.md
+- [x] Claude Code skill (`/accrete:decide`) with LLM-assisted decision creation
+- [x] Basic context injection (`/accrete:inject`) into CLAUDE.md
 
 ### Phase 2: Intelligence (Kuzu) ✓
 - [x] Local Kuzu graph database (Node.js) for unified storage and search
-- [x] Claude Code skill (`/accrete.search`) for semantic search with natural language
+- [x] Claude Code skill (`/accrete:search`) for semantic search with natural language
 - [x] Local embeddings with Transformers.js (Xenova/all-MiniLM-L6-v2)
 - [x] Graph-based relationship tracking (supersedes, references, enables)
 - [x] Impact analysis (`accrete impact`) - what decisions depend on this?

@@ -1,11 +1,11 @@
-# /accrete.inject - Inject Decision Context into CLAUDE.md
+# /accrete:inject - Inject Decision Context into CLAUDE.md
 
 Inject MCP usage instructions and decision counts into CLAUDE.md so humans know how to access project decisions.
 
 ## Usage
 
 ```
-/accrete.inject [options]
+/accrete:inject [options]
 ```
 
 ### Arguments
@@ -96,7 +96,7 @@ Query decisions when making architectural, product, or strategic choices.
 
 ## Example Interaction
 
-**User**: `/accrete.inject`
+**User**: `/accrete:inject`
 
 **Assistant**:
 > Let me check if Accrete is initialized... Found `.accrete/config.yml`.
@@ -108,14 +108,14 @@ Query decisions when making architectural, product, or strategic choices.
 >
 > Humans reading CLAUDE.md will now see how to access decisions via MCP tools.
 
-**User**: `/accrete.inject`
+**User**: `/accrete:inject`
 
 **Assistant**:
 > MCP usage section already exists in CLAUDE.md.
 >
-> Use `/accrete.inject --force` to update the counts.
+> Use `/accrete:inject --force` to update the counts.
 
-**User**: `/accrete.inject --force`
+**User**: `/accrete:inject --force`
 
 **Assistant**:
 > Updating existing section...

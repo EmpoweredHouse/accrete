@@ -1,17 +1,17 @@
 ---
-name: accrete.search
+name: accrete/search
 description: Search decision records semantically using natural language
 location: project
 ---
 
-# /accrete.search - Semantic Decision Search
+# /accrete:search - Semantic Decision Search
 
 Search for related decision records (ADR, PDR, SDR) using natural language queries.
 
 ## Usage
 
 ```
-/accrete.search <query>
+/accrete:search <query>
 ```
 
 ## Arguments
@@ -21,10 +21,10 @@ Search for related decision records (ADR, PDR, SDR) using natural language queri
 ## Examples
 
 ```
-/accrete.search authentication approach
-/accrete.search database selection
-/accrete.search API versioning strategy
-/accrete.search why we chose TypeScript
+/accrete:search authentication approach
+/accrete:search database selection
+/accrete:search API versioning strategy
+/accrete:search why we chose TypeScript
 ```
 
 ## Behavior

@@ -48,24 +48,24 @@ export async function copyBundledTemplates(
 }
 
 /**
- * Claude Code skills to install
+ * Claude Code skills to install (inside accrete/ subdirectory for colon-namespaced access)
  */
 const CLAUDE_SKILLS = [
-  'accrete.decide.md',  // Create decision records
-  'accrete.inject.md',  // Inject decision context into CLAUDE.md
-  'accrete.search.md',  // Semantic search for decisions
+  'decide.md',  // Create decision records
+  'inject.md',  // Inject decision context into CLAUDE.md
+  'search.md',  // Semantic search for decisions
 ];
 
 /**
- * Copy Claude Code skills to .claude/commands/
- * This installs the /accrete.decide, /accrete.inject, and /accrete.search skills into the user's project
+ * Copy Claude Code skills to .claude/commands/accrete/
+ * This installs the /accrete:decide, /accrete:inject, and /accrete:search skills into the user's project
  */
 export async function copyClaudeCommands(
   basePath: string = process.cwd()
 ): Promise<void> {
   const bundledPath = getBundledTemplatesPath();
-  const srcDir = path.join(bundledPath, 'claude-commands');
-  const destDir = path.join(basePath, '.claude', 'commands');
+  const srcDir = path.join(bundledPath, 'claude-commands', 'accrete');
+  const destDir = path.join(basePath, '.claude', 'commands', 'accrete');
 
   // Ensure target directory exists
   await fs.createDirectory(destDir);
@@ -82,12 +82,12 @@ export async function copyClaudeCommands(
 }
 
 /**
- * Check if Claude commands exist in .claude/commands/
+ * Check if Claude commands exist in .claude/commands/accrete/
  */
 export async function claudeCommandsExist(
   basePath: string = process.cwd()
 ): Promise<boolean> {
-  const skillPath = path.join(basePath, '.claude', 'commands', 'accrete.decide.md');
+  const skillPath = path.join(basePath, '.claude', 'commands', 'accrete', 'decide.md');
   return fs.exists(skillPath);
 }
 

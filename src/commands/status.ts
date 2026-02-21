@@ -95,7 +95,7 @@ async function displayStatus(basePath: string): Promise<void> {
     logInfo('No decision records yet.');
     console.log('');
     console.log('Create your first decision record:');
-    console.log('  In Claude Code, run: /accrete.decide --type adr "Your decision title"');
+    console.log('  In Claude Code, run: /accrete:decide --type adr "Your decision title"');
   } else {
     // Show counts by type
     for (const type of VALID_DECISION_TYPES as DecisionType[]) {

@@ -125,18 +125,18 @@ async function initializeAccrete(
   console.log(`  ${filepath('.accrete/')} - Configuration directory`);
   console.log(`    ${filepath('config.yml')} - Project configuration`);
   console.log(`    ${filepath('templates/')} - Decision templates`);
-  console.log(`  ${filepath('.claude/commands/')} - Claude Code skills`);
-  console.log(`    ${filepath('accrete.decide.md')} - Create decision records`);
-  console.log(`    ${filepath('accrete.inject.md')} - Inject context into CLAUDE.md`);
-  console.log(`    ${filepath('accrete.search.md')} - Semantic search for decisions`);
+  console.log(`  ${filepath('.claude/commands/accrete/')} - Claude Code skills`);
+  console.log(`    ${filepath('decide.md')} - Create decision records`);
+  console.log(`    ${filepath('inject.md')} - Inject context into CLAUDE.md`);
+  console.log(`    ${filepath('search.md')} - Semantic search for decisions`);
 
   console.log('');
   console.log(bold('Next steps:'));
   console.log('  1. Create your first decision record:');
-  console.log('     In Claude Code, run: /accrete.decide --type adr "Your decision title"');
+  console.log('     In Claude Code, run: /accrete:decide --type adr "Your decision title"');
   console.log('');
   console.log('  2. Inject decisions into CLAUDE.md for AI context:');
-  console.log('     In Claude Code, run: /accrete.inject');
+  console.log('     In Claude Code, run: /accrete:inject');
   console.log('');
   console.log('  3. View repository status:');
   console.log('     accrete status');

@@ -279,9 +279,10 @@ accrete conflict    →  Detect and resolve decision conflicts
                        scan, check, dismiss, list, restore
 ```
 
-**Coming Soon:**
+**Coming Soon:** ([details](docs/ideas.md))
 ```
-/accrete:supersede  →  Update decision with new learning
+/accrete:enrich     →  Fill missing sections in skeleton decisions
+/accrete:review     →  Audit decision health and completeness
 ```
 
 ### 📝 Decision Templates
@@ -427,7 +428,6 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [x] Path finding between decisions (`accrete path`)
 - [x] Search with relationships (`accrete search --with-references`)
 - [x] Decision conflict detection (scan, check, dismiss, restore)
-- [ ] Deprecation suggestions based on age and references
 
 ### Phase 3: MCP Integration ✓
 - [x] MCP server for Claude Code (`accrete mcp start`)
@@ -436,6 +436,16 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [x] Decision creation from conversation context
 - [x] File watching for live updates
 - See [MCP Setup Guide](docs/MCP.md) for configuration instructions
+
+### Phase 3.5: Decision Pipeline ([details](docs/ideas.md))
+- [ ] Rich decision creation - structured fields in `accrete_create_decision` (alternatives, consequences, tags)
+- [ ] Pre-creation duplicate check - `accrete_check_decision` MCP tool
+- [ ] Decision update capability - `accrete_update_decision` MCP tool (status, tags, relationships)
+- [ ] `/accrete:enrich` skill - fill missing sections in skeleton decisions
+- [ ] `/accrete:review` skill - audit decision health (skeletons, stale, orphans)
+- [ ] Improved detection confidence - reduce false positive interruptions
+- [ ] Fix `/accrete:search` to use MCP tool instead of CLI
+- [ ] Deprecation suggestions based on age and references
 
 ### Phase 4: Web Interface
 - [ ] React-based dashboard for decision browsing

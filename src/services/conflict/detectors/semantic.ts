@@ -197,6 +197,8 @@ export class SemanticDetector {
    */
   private extractKeywords(content: string, pattern: RegExp): Set<string> {
     const keywords = new Set<string>();
+    // Reset reusable global regex state so cross-call detection is deterministic.
+    pattern.lastIndex = 0;
     const matches = content.matchAll(pattern);
 
     for (const match of matches) {

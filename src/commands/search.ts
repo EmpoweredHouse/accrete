@@ -12,6 +12,8 @@ import type { SearchOptions } from '../models/search-result.js';
 import { SearchService } from '../services/search/search-service.js';
 import { IndexService } from '../services/index/index-service.js';
 import type { SearchResultWithRelationships } from '../services/graph/kuzu-queries.js';
+import { KuzuService } from '../services/graph/kuzu-service.js';
+import { LocalEmbedder } from '../services/embedding/local-embedder.js';
 import { logError, logInfo, bold } from '../utils/errors.js';
 
 interface SearchCommandOptions {
@@ -23,6 +25,16 @@ interface SearchCommandOptions {
   withReferences?: boolean;
   depth?: string;
   json?: boolean;
+}
+
+/**
+ * Deterministic cleanup for short-lived CLI search execution.
+ * Prevents native resources from surviving until process teardown.
+ */
+async function cleanupSearchResources(basePath: string, indexService: IndexService): Promise<void> {
+  await indexService.close();
+  await KuzuService.shutdown(basePath);
+  await LocalEmbedder.shutdown();
 }
 
 /**
@@ -131,7 +143,8 @@ async function executeSearchWithRelationships(
       } else {
         logError('Semantic index not initialized. Run "accrete index init" first.');
       }
-      process.exit(2);
+      process.exitCode = 2;
+      return;
     }
 
     // Parse options
@@ -145,7 +158,8 @@ async function executeSearchWithRelationships(
       } else {
         logError('Threshold must be between 0 and 1.');
       }
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
 
     // Execute search with relationships
@@ -211,8 +225,7 @@ async function executeSearchWithRelationships(
     }
     console.log('');
   } finally {
-    // Close the database connection to prevent segfault on exit
-    await indexService.close();
+    await cleanupSearchResources(basePath, indexService);
   }
 }
 
@@ -236,7 +249,8 @@ async function executeSearch(
     console.log('  accrete search "database selection"');
     console.log('  accrete search "API versioning"');
     console.log('');
-    process.exit(2);
+    process.exitCode = 2;
+    return;
   }
 
   // Check if index is initialized
@@ -247,7 +261,8 @@ async function executeSearch(
 
     if (!status.initialized) {
       logError('Semantic index not initialized. Run "accrete index init" first.');
-      process.exit(1);
+      process.exitCode = 1;
+      return;
     }
 
     // Parse options
@@ -265,7 +280,8 @@ async function executeSearch(
       (searchOptions.threshold < 0 || searchOptions.threshold > 1)
     ) {
       logError('Threshold must be between 0 and 1.');
-      process.exit(2);
+      process.exitCode = 2;
+      return;
     }
 
     // Execute search
@@ -280,7 +296,8 @@ async function executeSearch(
         results = await searchService.findRelated(content, searchOptions);
       } catch {
         logError(`Could not read file: ${options.relatedTo}`);
-        process.exit(2);
+        process.exitCode = 2;
+        return;
       }
     } else {
       results = await searchService.search(query, searchOptions);
@@ -330,8 +347,7 @@ async function executeSearch(
       console.log('');
     }
   } finally {
-    // Close the database connection to prevent segfault on exit
-    await indexService.close();
+    await cleanupSearchResources(basePath, indexService);
   }
 }
 
@@ -386,15 +402,13 @@ export function registerSearchCommand(program: Command): void {
         } else {
           await executeSearch(query, options);
         }
-        // Explicitly exit to prevent segfault from native bindings during GC
-        process.exit(0);
       } catch (err) {
         if (options.json) {
           console.log(JSON.stringify({ error: err instanceof Error ? err.message : 'Search failed' }));
         } else {
           logError(err instanceof Error ? err.message : 'Search failed');
         }
-        process.exit(1);
+        process.exitCode = 1;
       }
     });
 }

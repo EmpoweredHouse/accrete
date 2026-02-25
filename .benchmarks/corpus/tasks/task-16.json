@@ -1,0 +1,19 @@
+{
+  "id": "task-16",
+  "instanceId": "accrete__default__16",
+  "category": "onboarding",
+  "title": "Default benchmark task 16",
+  "issueDescription": "Implement the change requested for task 16 and return a valid unified diff patch.",
+  "codebaseRef": {
+    "repo": ".",
+    "ref": "HEAD",
+    "setupCommand": "npm install --prefer-offline --ignore-scripts"
+  },
+  "testCommand": "npm test",
+  "testResultFormat": "json",
+  "failToPassTests": [
+    "benchmark::task-16"
+  ],
+  "decisionRefs": [],
+  "difficulty": "medium"
+}

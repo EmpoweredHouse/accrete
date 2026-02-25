@@ -72,3 +72,10 @@ This project uses Accrete for decision record management.
 
 Query decisions when making architectural, product, or strategic choices.
 <!-- ACCRETE CONTEXT END -->
+
+## Active Technologies
+- TypeScript 5.3+ / Node.js 18+ (LTS) + ai (Vercel AI SDK), @ai-sdk/anthropic, @ai-sdk/openai, simple-git, fast-xml-parser, diff (009-auto-code-benchmark)
+- JSONL files in `.benchmarks/` (committed to git), JSON task corpus files (009-auto-code-benchmark)
+
+## Recent Changes
+- 009-auto-code-benchmark: Added TypeScript 5.3+ / Node.js 18+ (LTS) + ai (Vercel AI SDK), @ai-sdk/anthropic, @ai-sdk/openai, simple-git, fast-xml-parser, diff

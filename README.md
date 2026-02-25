@@ -31,7 +31,7 @@ The bottleneck in software delivery has shifted. Code production is no longer th
 
 OpenAI's Codex team [shipped a million-line product](https://openai.com/index/harness-engineering/) with zero manually-written code. Three engineers drove 1,500 PRs in five months. Their most important finding:
 
-> *"From the agent's point of view, anything it can't access in-context while running effectively doesn't exist."*
+> _"From the agent's point of view, anything it can't access in-context while running effectively doesn't exist."_
 
 Every architectural decision, trade-off, and rationale needs to live in the repository — structured, searchable, and legible to agents. But in most teams, this knowledge is scattered across:
 
@@ -50,7 +50,7 @@ Every architectural decision, trade-off, and rationale needs to live in the repo
 
 Not a wiki. Not a Google Doc. Version-controlled decision records that live in the repository — portable, forkable, and permanent. An MCP server makes them semantically searchable by AI agents in real-time. A graph database tracks how decisions relate to each other.
 
-Accrete implements the **context engineering** layer for decisions — the part of the development harness that ensures agents understand not just *what* the code does, but *why it was built that way*.
+Accrete implements the **context engineering** layer for decisions — the part of the development harness that ensures agents understand not just _what_ the code does, but _why it was built that way_.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -76,14 +76,18 @@ Human taste is captured once and enforced continuously. Every session starts inf
 ## Quick Start
 
 ### 🚀 Try It Out
+
 Run instantly without installing:
+
 ```bash
 npx accrete init        # Initialize in current directory
 npx accrete status      # Check decision counts
 ```
 
 ### ⚡ Regular Use
+
 Install globally for permanent access:
+
 ```bash
 npm install -g accrete
 accrete init
@@ -120,6 +124,7 @@ accrete init --project-name foo # Set custom project name
 ```
 
 Creates:
+
 - `.decisions/adr/`, `.decisions/pdr/`, `.decisions/sdr/` directories
 - `.accrete/config.yml` with project metadata
 - `.accrete/templates/` with customizable decision templates
@@ -133,6 +138,7 @@ accrete status
 ```
 
 Output:
+
 ```
 Accrete Status
 
@@ -159,6 +165,7 @@ Create decision records with LLM assistance:
 ```
 
 The skill:
+
 - Checks repository initialization
 - Guides you through gathering decision context
 - Asks clarifying questions about alternatives and consequences
@@ -177,6 +184,7 @@ Inject decision summaries into CLAUDE.md for AI context:
 ```
 
 The skill:
+
 - Reads decisions from `.decisions/` and extracts summaries
 - Updates CLAUDE.md with a managed context section
 - Tracks injection state for change detection
@@ -217,6 +225,44 @@ accrete conflict restore <conflict-id>   # Restore a dismissed conflict
 | `critical` | Immediate attention - blocks deployment |
 | `warning` | Should be addressed - may cause confusion |
 | `info` | Awareness item - consider reviewing |
+
+### `accrete benchmark`
+
+Run SWE-bench-style benchmark comparisons with and without Accrete decision context:
+
+```bash
+# Run the default 20-task corpus
+accrete benchmark run
+
+# Filter to selected categories
+accrete benchmark run --category bug-fix,feature
+
+# Use CI-friendly JSON output with pass/fail thresholds
+accrete benchmark run --output json --threshold-delta 15 --threshold-rate 50
+
+# Generate ROI report (latest run)
+accrete benchmark report
+
+# Generate ROI report as JSON
+accrete benchmark report --format json --team-size 8 --hourly-rate 90
+
+# Analyze trend over recent runs
+accrete benchmark trend --runs 10
+
+# List tasks in a corpus
+accrete benchmark list --corpus default
+```
+
+Set ANTHROPIC_API_KEY or OPENAI_API_KEY, then run accrete benchmark run for a real end-to-end benchmark run.
+
+**Benchmark command matrix:**
+
+| Command                    | Purpose                                              | Output                |
+| -------------------------- | ---------------------------------------------------- | --------------------- |
+| `accrete benchmark run`    | Execute vanilla vs Accrete conditions for each task  | Human summary or JSON |
+| `accrete benchmark report` | Convert benchmark deltas to ROI and velocity metrics | Markdown or JSON      |
+| `accrete benchmark trend`  | Analyze historical delta trajectory and anomalies    | Human summary or JSON |
+| `accrete benchmark list`   | Inspect corpus tasks and category coverage           | Human list            |
 
 ---
 
@@ -262,6 +308,7 @@ context_injection:
 ### 🔌 Claude Code Integration
 
 **Available Now:**
+
 ```
 /accrete:decide     →  Create decision record with LLM assistance
                        Supports --type adr|pdr|sdr or guided discovery
@@ -271,6 +318,7 @@ context_injection:
 ```
 
 **Available Now:**
+
 ```
 /accrete:search     →  Semantic search for decisions with natural language
                        Uses local embeddings (Xenova/all-MiniLM-L6-v2)
@@ -280,6 +328,7 @@ accrete conflict    →  Detect and resolve decision conflicts
 ```
 
 **Coming Soon:** ([details](docs/ideas.md))
+
 ```
 /accrete:enrich     →  Fill missing sections in skeleton decisions
 /accrete:review     →  Audit decision health and completeness
@@ -297,6 +346,7 @@ Decision records are created via the `/accrete:decide` Claude Code skill, which 
 ```
 
 Each template includes:
+
 - **YAML frontmatter** for AI parsing (type, status, date, authors, tags)
 - **Guided sections** with prompts for context, decision, consequences
 - **Validation checklist** to ensure completeness
@@ -338,30 +388,30 @@ Accrete follows a **local-first** philosophy. No cloud dependencies, no subscrip
 
 Accrete uses [Kuzu](https://kuzudb.com), an embedded graph database with built-in vector search for unified decision storage, relationship tracking, and semantic search.
 
-| Requirement        | Kuzu                          | Cloud Alternatives            |
-| ------------------ | ----------------------------- | ----------------------------- |
-| 🔒 **Privacy**     | Data stored locally in `.kuzu/` | Requires data upload          |
-| 💰 **Cost**        | Free (Open Source)            | Usage-based pricing           |
-| 📡 **Offline**     | Full functionality            | Requires internet             |
-| 🚀 **Setup**       | `npm install` (No Python/Docker)| API keys, accounts, config    |
-| 🔄 **Portability** | Commit index to git (optional) | Separate sync/migration       |
-| 🔗 **Relationships**| Native graph traversal        | Requires additional services  |
-| 🔍 **Search**      | Vector + graph in one database | Multiple services needed      |
+| Requirement          | Kuzu                             | Cloud Alternatives           |
+| -------------------- | -------------------------------- | ---------------------------- |
+| 🔒 **Privacy**       | Data stored locally in `.kuzu/`  | Requires data upload         |
+| 💰 **Cost**          | Free (Open Source)               | Usage-based pricing          |
+| 📡 **Offline**       | Full functionality               | Requires internet            |
+| 🚀 **Setup**         | `npm install` (No Python/Docker) | API keys, accounts, config   |
+| 🔄 **Portability**   | Commit index to git (optional)   | Separate sync/migration      |
+| 🔗 **Relationships** | Native graph traversal           | Requires additional services |
+| 🔍 **Search**        | Vector + graph in one database   | Multiple services needed     |
 
 ---
 
 ## Features
 
-| Feature                    | Description                                   |
-| -------------------------- | --------------------------------------------- |
-| 📝 **Decision Templates**   | ADRs, PDRs, SDRs with consistent structure    |
-| 🧠 **Context Injection**    | Inject decision summaries into CLAUDE.md      |
-| 🔍 **Hybrid Search**        | Semantic + keyword search with reranking      |
-| 🔄 **Decision Lifecycle**   | Proposed → Accepted → Deprecated → Superseded |
-| 🌳 **Repository-Native**    | No external services, everything in git       |
-| 🤖 **AI-First**             | Structured for machines, readable for humans  |
-| 🔌 **MCP Integration**      | Native Claude Code support via MCP protocol   |
-| 🔍 **Conflict Detection**   | Detect semantic, status, structural, scope conflicts |
+| Feature                   | Description                                          |
+| ------------------------- | ---------------------------------------------------- |
+| 📝 **Decision Templates** | ADRs, PDRs, SDRs with consistent structure           |
+| 🧠 **Context Injection**  | Inject decision summaries into CLAUDE.md             |
+| 🔍 **Hybrid Search**      | Semantic + keyword search with reranking             |
+| 🔄 **Decision Lifecycle** | Proposed → Accepted → Deprecated → Superseded        |
+| 🌳 **Repository-Native**  | No external services, everything in git              |
+| 🤖 **AI-First**           | Structured for machines, readable for humans         |
+| 🔌 **MCP Integration**    | Native Claude Code support via MCP protocol          |
+| 🔍 **Conflict Detection** | Detect semantic, status, structural, scope conflicts |
 
 ---
 
@@ -369,21 +419,21 @@ Accrete uses [Kuzu](https://kuzudb.com), an embedded graph database with built-i
 
 Built for agent-first development, informed by production harness engineering:
 
-| Principle | Implementation |
-| --------- | -------------- |
-| **Agent Legibility** | Decisions structured for machine consumption. MCP server enables real-time semantic queries. Agents reason about architectural context without human mediation. |
-| **Git = Source of Truth** | Kuzu graph database is a cache that rebuilds from `.decisions/`. No sync issues, no migrations. |
-| **Graph + Vector Search** | Combine semantic similarity with relationship traversal for intelligent results |
-| **Layered Context** | Strategy → Product → Architecture hierarchy enables smart relevance |
-| **Lazy Initialization** | Index builds on-demand, not at startup. Fast `git clone`, fast first run. |
-| **Graceful Degradation** | Works without index (pattern matching), better with it (semantic + graph search) |
-| **Native Node.js** | No Python dependencies, pure JS/TS stack for easier installation. |
+| Principle                 | Implementation                                                                                                                                                  |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Agent Legibility**      | Decisions structured for machine consumption. MCP server enables real-time semantic queries. Agents reason about architectural context without human mediation. |
+| **Git = Source of Truth** | Kuzu graph database is a cache that rebuilds from `.decisions/`. No sync issues, no migrations.                                                                 |
+| **Graph + Vector Search** | Combine semantic similarity with relationship traversal for intelligent results                                                                                 |
+| **Layered Context**       | Strategy → Product → Architecture hierarchy enables smart relevance                                                                                             |
+| **Lazy Initialization**   | Index builds on-demand, not at startup. Fast `git clone`, fast first run.                                                                                       |
+| **Graceful Degradation**  | Works without index (pattern matching), better with it (semantic + graph search)                                                                                |
+| **Native Node.js**        | No Python dependencies, pure JS/TS stack for easier installation.                                                                                               |
 
 ---
 
 ## The Compound Effect
 
-OpenAI's key insight about agent failures: *"The fix was almost never 'try harder.' Human engineers always asked: 'what capability is missing, and how do we make it both legible and enforceable for the agent?'"*
+OpenAI's key insight about agent failures: _"The fix was almost never 'try harder.' Human engineers always asked: 'what capability is missing, and how do we make it both legible and enforceable for the agent?'"_
 
 Accrete turns that fix-the-environment loop into a permanent record:
 
@@ -400,11 +450,11 @@ Every decision documented makes the next decision easier. Every agent failure fi
 
 ## Requirements
 
-| Requirement  | Version                         | Purpose                        |
-| ------------ | ------------------------------- | ------------------------------ |
-| Node.js      | ≥18.0.0                         | CLI, embeddings, and database  |
-| Git          | Any recent version              | Version control                |
-| AI Assistant | Claude, GPT, Gemini, or any LLM | Context consumption            |
+| Requirement  | Version                         | Purpose                       |
+| ------------ | ------------------------------- | ----------------------------- |
+| Node.js      | ≥18.0.0                         | CLI, embeddings, and database |
+| Git          | Any recent version              | Version control               |
+| AI Assistant | Claude, GPT, Gemini, or any LLM | Context consumption           |
 
 Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) - no Python or Docker required.
 
@@ -413,12 +463,14 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 ## Roadmap
 
 ### Phase 1: Foundation ✓
+
 - [x] Decision record templates (ADR, PDR, SDR)
 - [x] CLI for decision management (`accrete init`, `accrete status`)
 - [x] Claude Code skill (`/accrete:decide`) with LLM-assisted decision creation
 - [x] Basic context injection (`/accrete:inject`) into CLAUDE.md
 
 ### Phase 2: Intelligence (Kuzu) ✓
+
 - [x] Local Kuzu graph database (Node.js) for unified storage and search
 - [x] Claude Code skill (`/accrete:search`) for semantic search with natural language
 - [x] Local embeddings with Transformers.js (Xenova/all-MiniLM-L6-v2)
@@ -430,6 +482,7 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [x] Decision conflict detection (scan, check, dismiss, restore)
 
 ### Phase 3: MCP Integration ✓
+
 - [x] MCP server for Claude Code (`accrete mcp start`)
 - [x] MCP tools (`accrete_query`, `accrete_context`, `accrete_create_decision`)
 - [x] Real-time context injection via MCP resources
@@ -438,6 +491,7 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - See [MCP Setup Guide](docs/MCP.md) for configuration instructions
 
 ### Phase 3.5: Decision Pipeline ([details](docs/ideas.md))
+
 - [ ] Rich decision creation - structured fields in `accrete_create_decision` (alternatives, consequences, tags)
 - [ ] Pre-creation duplicate check - `accrete_check_decision` MCP tool
 - [ ] Decision update capability - `accrete_update_decision` MCP tool (status, tags, relationships)
@@ -448,6 +502,7 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [ ] Deprecation suggestions based on age and references
 
 ### Phase 4: Web Interface
+
 - [ ] React-based dashboard for decision browsing
 - [ ] Decision timeline and relationship visualization
 - [ ] Search interface with semantic and graph search results
@@ -455,6 +510,7 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [ ] Real-time sync with `.decisions/` directory and Kuzu graph database
 
 ### Phase 5: Ecosystem & Integrations
+
 - [ ] **Spec-Kit Integration**: Seamless workflow with `/speckit.specify`, `/speckit.plan`, `/speckit.implement`
 - [ ] **BMAD-Inspired Agents**: Standalone personas (`/accrete.architect`, `/accrete.pm`, `/accrete.dev`)
 - [ ] GitHub Actions for decision validation
@@ -465,6 +521,7 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [ ] **Party Mode**: Multi-agent collaboration for complex decisions
 
 ### Phase 6: Automatic Code Benchmark
+
 - [ ] Automatic Code Benchmark using Accrete to measure the benefit
 - [ ] Comparative analysis of AI performance with/without Accrete context
 - [ ] Automated ROI and velocity reporting
@@ -473,11 +530,11 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 
 ## The Name
 
-**Accrete** /əˈkriːt/ — *to grow or accumulate gradually*
+**Accrete** /əˈkriːt/ — _to grow or accumulate gradually_
 
 In astronomy, accretion is how planets form: particles collect, gravity increases, more particles collect. Each addition makes the next more likely.
 
-That's compound knowledge. Each decision documented makes the next decision easier. The knowledge doesn't just persist—it *accretes*.
+That's compound knowledge. Each decision documented makes the next decision easier. The knowledge doesn't just persist—it _accretes_.
 
 ---
 

@@ -1,0 +1,17 @@
+{
+  "id": "default",
+  "name": "Default Accrete Benchmark Corpus",
+  "description": "Curated starter corpus for comparing vanilla and Accrete-enhanced patch generation.",
+  "version": "1.0.0",
+  "metadata": {
+    "taskCount": 20,
+    "categories": {
+      "bug-fix": 5,
+      "feature": 5,
+      "refactoring": 5,
+      "onboarding": 5
+    },
+    "created": "2026-02-21T00:00:00.000Z",
+    "updated": "2026-02-21T00:00:00.000Z"
+  }
+}

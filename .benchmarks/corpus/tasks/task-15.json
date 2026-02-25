@@ -1,0 +1,19 @@
+{
+  "id": "task-15",
+  "instanceId": "accrete__default__15",
+  "category": "refactoring",
+  "title": "Default benchmark task 15",
+  "issueDescription": "Implement the change requested for task 15 and return a valid unified diff patch.",
+  "codebaseRef": {
+    "repo": ".",
+    "ref": "HEAD",
+    "setupCommand": "npm install --prefer-offline --ignore-scripts"
+  },
+  "testCommand": "npm test",
+  "testResultFormat": "json",
+  "failToPassTests": [
+    "benchmark::task-15"
+  ],
+  "decisionRefs": [],
+  "difficulty": "medium"
+}

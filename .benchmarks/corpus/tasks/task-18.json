@@ -1,0 +1,19 @@
+{
+  "id": "task-18",
+  "instanceId": "accrete__default__18",
+  "category": "feature",
+  "title": "Default benchmark task 18",
+  "issueDescription": "Implement the change requested for task 18 and return a valid unified diff patch.",
+  "codebaseRef": {
+    "repo": ".",
+    "ref": "HEAD",
+    "setupCommand": "npm install --prefer-offline --ignore-scripts"
+  },
+  "testCommand": "npm test",
+  "testResultFormat": "json",
+  "failToPassTests": [
+    "benchmark::task-18"
+  ],
+  "decisionRefs": [],
+  "difficulty": "medium"
+}

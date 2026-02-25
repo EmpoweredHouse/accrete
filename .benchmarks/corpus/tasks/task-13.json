@@ -1,0 +1,19 @@
+{
+  "id": "task-13",
+  "instanceId": "accrete__default__13",
+  "category": "bug-fix",
+  "title": "Default benchmark task 13",
+  "issueDescription": "Implement the change requested for task 13 and return a valid unified diff patch.",
+  "codebaseRef": {
+    "repo": ".",
+    "ref": "HEAD",
+    "setupCommand": "npm install --prefer-offline --ignore-scripts"
+  },
+  "testCommand": "npm test",
+  "testResultFormat": "json",
+  "failToPassTests": [
+    "benchmark::task-13"
+  ],
+  "decisionRefs": [],
+  "difficulty": "medium"
+}

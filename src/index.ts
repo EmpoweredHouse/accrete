@@ -15,6 +15,7 @@ import { registerChainCommand } from './commands/chain.js';
 import { registerPathCommand } from './commands/path.js';
 import { registerConflictCommand } from './commands/conflict.js';
 import { registerMcpCommand } from './commands/mcp.js';
+import { registerBenchmarkCommand } from './commands/benchmark.js';
 
 // Get version from package.json
 const VERSION = '1.0.0';
@@ -55,6 +56,9 @@ registerConflictCommand(program);
 
 // T009-T010: Register MCP command group
 registerMcpCommand(program);
+
+// Benchmark command group
+registerBenchmarkCommand(program);
 
 // Parse arguments and run
 program.parse(process.argv);

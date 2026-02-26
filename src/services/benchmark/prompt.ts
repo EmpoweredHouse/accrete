@@ -5,6 +5,8 @@ export interface PromptBundle {
   user: string;
 }
 
+export type SourceFileMap = Record<string, string>;
+
 export function buildSystemPrompt(): string {
   return [
     '<role>',
@@ -15,16 +17,31 @@ export function buildSystemPrompt(): string {
     '<output-format>',
     'Respond with ONLY a unified diff. Do not include explanatory text outside',
     'the diff. Use standard unified diff format with --- a/ and +++ b/ headers.',
+    'Context lines (lines starting with a space) MUST exactly match the original',
+    'file content character-for-character, including comments and trailing whitespace.',
+    'Use the provided source files as the ground truth for the original content.',
+    'Ensure the patch ends with a newline character.',
     '</output-format>',
   ].join('\n');
 }
 
-export function buildUserPrompt(task: BenchmarkTask, context?: DecisionContext): string {
+export function buildUserPrompt(task: BenchmarkTask, context?: DecisionContext, sourceFiles?: SourceFileMap): string {
   const chunks: string[] = [
     '<issue>',
     task.issueDescription,
     '</issue>',
   ];
+
+  if (sourceFiles && Object.keys(sourceFiles).length > 0) {
+    chunks.push('');
+    chunks.push('<source-files>');
+    for (const [filePath, content] of Object.entries(sourceFiles)) {
+      chunks.push(`<file path="${filePath}">`);
+      chunks.push(content);
+      chunks.push('</file>');
+    }
+    chunks.push('</source-files>');
+  }
 
   if (context && context.decisions.length > 0) {
     chunks.push('');
@@ -43,9 +60,9 @@ export function buildUserPrompt(task: BenchmarkTask, context?: DecisionContext):
   return chunks.join('\n').trim();
 }
 
-export function buildPromptBundle(task: BenchmarkTask, context?: DecisionContext): PromptBundle {
+export function buildPromptBundle(task: BenchmarkTask, context?: DecisionContext, sourceFiles?: SourceFileMap): PromptBundle {
   return {
     system: buildSystemPrompt(),
-    user: buildUserPrompt(task, context),
+    user: buildUserPrompt(task, context, sourceFiles),
   };
 }

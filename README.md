@@ -520,11 +520,13 @@ Note: Accrete uses Kuzu (embedded graph database with native Node.js bindings) -
 - [ ] **BMAD Bridge** (optional): Agent customization files for full BMAD installations
 - [ ] **Party Mode**: Multi-agent collaboration for complex decisions
 
-### Phase 6: Automatic Code Benchmark
+### Phase 6: Automatic Code Benchmark (In Progress)
 
-- [ ] Automatic Code Benchmark using Accrete to measure the benefit
-- [ ] Comparative analysis of AI performance with/without Accrete context
-- [ ] Automated ROI and velocity reporting
+- [x] SWE-bench-style benchmark harness with self-contained task corpus
+- [x] Comparative analysis of AI performance with/without Accrete context
+- [x] Automated ROI and velocity reporting ([latest report](.benchmarks/report.html))
+- [ ] Expand corpus beyond default 20 tasks
+- [ ] Multi-model comparison support
 
 ---
 

@@ -1,16 +1,15 @@
 {
   "id": "task-08",
   "instanceId": "accrete__default__08",
-  "category": "onboarding",
-  "title": "Default benchmark task 08",
-  "issueDescription": "Implement the change requested for task 08 and return a valid unified diff patch.",
+  "category": "feature",
+  "title": "Fix deterministic benchmark 08",
+  "issueDescription": "Update `src/tasks/task-08.js` so the exported `solveTask08` function returns `value + 8` for numeric input. Return a valid unified diff patch only. The task is resolved when TAP test `benchmark::task-08` passes without regressing sanity tests.",
   "codebaseRef": {
-    "repo": ".",
-    "ref": "HEAD",
-    "setupCommand": "npm install --prefer-offline --ignore-scripts"
+    "repo": "../repo",
+    "ref": "HEAD"
   },
-  "testCommand": "npm test",
-  "testResultFormat": "json",
+  "testCommand": "node tests/run-task.js task-08",
+  "testResultFormat": "tap",
   "failToPassTests": [
     "benchmark::task-08"
   ],

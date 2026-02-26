@@ -10,6 +10,7 @@ import {
   findMissingApiKeyEnv,
   resolveApiKeyEnvForModel,
   resolveBenchmarkProviderModel,
+  resolveBenchmarkRunExitCode,
 } from '../services/benchmark/index.js';
 import type { OutputFormat, TaskCategory } from '../models/benchmark.js';
 import { TaskCategorySchema } from '../models/benchmark.js';
@@ -128,7 +129,12 @@ export function registerBenchmarkCommand(program: Command): void {
           logInfo('Results saved to .benchmarks/results.jsonl');
         }
 
-        process.exit(runResult.thresholdResult.passed ? 0 : 1);
+        const exitCode = resolveBenchmarkRunExitCode(runResult);
+        if (exitCode === 2) {
+          logError(`Benchmark completed with no evaluable outcomes (${runResult.evaluableComparisons}/${runResult.run.aggregate.totalTasks} comparable task pairs).`);
+        }
+
+        process.exit(exitCode);
       } catch (error) {
         logError(error instanceof Error ? error.message : 'Benchmark run failed');
         process.exit(2);

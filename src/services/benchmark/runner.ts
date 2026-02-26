@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { readdir, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { isAbsolute, join, resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { randomUUID } from 'node:crypto';
 import { promisify } from 'node:util';
@@ -20,6 +20,7 @@ import { CorpusLoader } from './corpus.js';
 import { TaskEvaluator } from './evaluator.js';
 import { WorktreeManager } from './isolation.js';
 import { AIProvider } from './provider.js';
+import type { SourceFileMap } from './prompt.js';
 import { findMissingApiKeyEnv, resolveApiKeyEnvForModel } from './provider-selection.js';
 import { ResultStorage } from './storage.js';
 import {
@@ -31,6 +32,29 @@ import {
 } from './constants.js';
 
 const execFileAsync = promisify(execFile);
+const NON_EVALUABLE_STATUSES = new Set(['error', 'inconclusive', 'skipped']);
+
+const FILE_PATH_RE = /`([^`]+\.[a-zA-Z0-9]+)`/g;
+
+async function readSourceFiles(worktreePath: string, issueDescription: string): Promise<SourceFileMap> {
+  const sourceFiles: SourceFileMap = {};
+  const seen = new Set<string>();
+
+  for (const match of issueDescription.matchAll(FILE_PATH_RE)) {
+    const filePath = match[1];
+    if (seen.has(filePath)) continue;
+    seen.add(filePath);
+
+    try {
+      const content = await readFile(join(worktreePath, filePath), 'utf8');
+      sourceFiles[filePath] = content;
+    } catch {
+      // File doesn't exist in worktree — skip silently.
+    }
+  }
+
+  return sourceFiles;
+}
 
 interface ConditionExecution {
   result: TaskResult;
@@ -176,6 +200,16 @@ export interface BenchmarkRunResult {
   run: BenchmarkRun;
   thresholdResult: RunThresholdResult;
   baselineOnly: boolean;
+  executionHealthy: boolean;
+  evaluableComparisons: number;
+}
+
+export function resolveBenchmarkRunExitCode(result: Pick<BenchmarkRunResult, 'executionHealthy' | 'thresholdResult'>): 0 | 1 | 2 {
+  if (!result.executionHealthy) {
+    return 2;
+  }
+
+  return result.thresholdResult.passed ? 0 : 1;
 }
 
 export class BenchmarkRunner {
@@ -197,14 +231,27 @@ export class BenchmarkRunner {
     }
   }
 
+  private resolveTaskRepoPath(task: BenchmarkTask, corpusPath: string): string {
+    if (task.codebaseRef.repo === '.') {
+      return this.basePath;
+    }
+
+    if (isAbsolute(task.codebaseRef.repo)) {
+      return task.codebaseRef.repo;
+    }
+
+    return resolve(corpusPath, task.codebaseRef.repo);
+  }
+
   private async executeCondition(
     task: BenchmarkTask,
     worktreePath: string,
     provider: AIProvider,
     condition: 'vanilla' | 'accrete',
     context: DecisionContext | undefined,
+    sourceFiles: SourceFileMap,
   ): Promise<ConditionExecution> {
-    const generated = await provider.generatePatch(task, context);
+    const generated = await provider.generatePatch(task, context, sourceFiles);
     if (generated.error) {
       return {
         result: {
@@ -268,7 +315,11 @@ export class BenchmarkRunner {
       throw new Error(`Missing API key env var: ${missingApiKeyEnv}`);
     }
 
-    const corpus = await this.corpusLoader.load(config.taskCorpus || DEFAULT_CORPUS_PATH, config.categoryFilters);
+    const loadedCorpus = await this.corpusLoader.loadWithContext(
+      config.taskCorpus || DEFAULT_CORPUS_PATH,
+      config.categoryFilters,
+    );
+    const corpus = loadedCorpus.corpus;
 
     if (corpus.tasks.length === 0) {
       throw new Error('No tasks available after corpus filtering.');
@@ -294,12 +345,13 @@ export class BenchmarkRunner {
 
     const comparisons = await mapWithConcurrency(corpus.tasks, config.concurrency, async (task, index) => {
       const progressBase = { current: index + 1, total: totalTasks, etaMs: estimateEtaMs() };
-      const context = await buildDecisionContext(this.basePath, task);
+      const taskRepoPath = this.resolveTaskRepoPath(task, loadedCorpus.corpusPath);
+      const context = await buildDecisionContext(taskRepoPath, task);
       if (context && context.decisions.length > 0) {
         baselineOnly = false;
       }
 
-      const worktree = await this.worktreeManager.create(task.id, task.codebaseRef.ref);
+      const worktree = await this.worktreeManager.create(task.id, task.codebaseRef.ref, taskRepoPath);
 
       try {
         if (task.codebaseRef.setupCommand) {
@@ -337,6 +389,8 @@ export class BenchmarkRunner {
           }
         }
 
+        const sourceFiles = await readSourceFiles(worktree.worktreePath, task.issueDescription);
+
         this.emit(options.onProgress, {
           event: 'task_start',
           taskId: task.id,
@@ -344,7 +398,7 @@ export class BenchmarkRunner {
           progress: progressBase,
         });
 
-        const vanilla = await this.executeCondition(task, worktree.worktreePath, provider, 'vanilla', undefined);
+        const vanilla = await this.executeCondition(task, worktree.worktreePath, provider, 'vanilla', undefined, sourceFiles);
 
         this.emit(options.onProgress, {
           event: 'task_complete',
@@ -363,7 +417,7 @@ export class BenchmarkRunner {
           progress: progressBase,
         });
 
-        const accrete = await this.executeCondition(task, worktree.worktreePath, provider, 'accrete', context);
+        const accrete = await this.executeCondition(task, worktree.worktreePath, provider, 'accrete', context, sourceFiles);
 
         this.emit(options.onProgress, {
           event: 'task_complete',
@@ -394,6 +448,12 @@ export class BenchmarkRunner {
     });
 
     const aggregate = buildAggregate(comparisons);
+    const evaluableComparisons = comparisons.filter(item =>
+      !NON_EVALUABLE_STATUSES.has(item.vanilla.status) &&
+      !NON_EVALUABLE_STATUSES.has(item.accrete.status),
+    ).length;
+    const executionHealthy = evaluableComparisons > 0;
+
     const run: BenchmarkRun = {
       runId,
       timestamp: startTimestamp,
@@ -422,6 +482,8 @@ export class BenchmarkRunner {
     return {
       run,
       baselineOnly,
+      executionHealthy,
+      evaluableComparisons,
       thresholdResult: evaluateThresholds(
         aggregate,
         config.thresholds?.minAccreteDelta,

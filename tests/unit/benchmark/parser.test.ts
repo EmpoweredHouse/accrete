@@ -9,6 +9,16 @@ describe('benchmark parser', () => {
     expect(results[1].passed).toBe(false);
   });
 
+  it('parses TAP benchmark task ids', async () => {
+    const results = await parseTestResults('ok 1 - benchmark::sanity\nnot ok 2 - benchmark::task-01', 'tap');
+    expect(results[1].testName).toBe('benchmark::task-01');
+    expect(results[1].passed).toBe(false);
+  });
+
+  it('rejects JSON payloads polluted by non-json prefixes', async () => {
+    await expect(parseTestResults('stderr: warning\\n{\"files\":[]}', 'json')).rejects.toThrow();
+  });
+
   it('evaluates resolved outcome with no regressions', () => {
     const baseline = [
       { testName: 'A', passed: false },

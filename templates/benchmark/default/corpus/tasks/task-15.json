@@ -1,0 +1,18 @@
+{
+  "id": "task-15",
+  "instanceId": "accrete__default__15",
+  "category": "refactoring",
+  "title": "Fix deterministic benchmark 15",
+  "issueDescription": "Update `src/tasks/task-15.js` so the exported `solveTask15` function returns `value + 15` for numeric input. Return a valid unified diff patch only. The task is resolved when TAP test `benchmark::task-15` passes without regressing sanity tests.",
+  "codebaseRef": {
+    "repo": "../repo",
+    "ref": "HEAD"
+  },
+  "testCommand": "node tests/run-task.js task-15",
+  "testResultFormat": "tap",
+  "failToPassTests": [
+    "benchmark::task-15"
+  ],
+  "decisionRefs": [],
+  "difficulty": "medium"
+}

@@ -6,7 +6,7 @@ import type {
   TokenUsage,
 } from '../../models/benchmark.js';
 import { DEFAULT_PROVIDER_API_ENV, DEFAULT_RETRY_DELAYS_MS } from './constants.js';
-import { buildPromptBundle } from './prompt.js';
+import { buildPromptBundle, type SourceFileMap } from './prompt.js';
 import { extractUnifiedDiff } from './patch.js';
 import { inferProviderFromModel } from './provider-selection.js';
 
@@ -65,9 +65,9 @@ async function createModelFactory(provider: 'anthropic' | 'openai'): Promise<(mo
 export class AIProvider {
   constructor(private readonly config: ProviderConfig) {}
 
-  private async doGenerate(task: BenchmarkTask, context?: DecisionContext): Promise<PatchResult> {
+  private async doGenerate(task: BenchmarkTask, context?: DecisionContext, sourceFiles?: SourceFileMap): Promise<PatchResult> {
     const started = performance.now();
-    const bundle = buildPromptBundle(task, context);
+    const bundle = buildPromptBundle(task, context, sourceFiles);
     const provider = inferProviderFromModel(this.config.model);
 
     if (!process.env[this.config.apiKeyEnv ?? DEFAULT_PROVIDER_API_ENV]) {
@@ -122,7 +122,7 @@ export class AIProvider {
     };
   }
 
-  async generatePatch(task: BenchmarkTask, context?: DecisionContext): Promise<PatchResult> {
+  async generatePatch(task: BenchmarkTask, context?: DecisionContext, sourceFiles?: SourceFileMap): Promise<PatchResult> {
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt < DEFAULT_RETRY_DELAYS_MS.length; attempt += 1) {
@@ -131,7 +131,7 @@ export class AIProvider {
           await sleep(DEFAULT_RETRY_DELAYS_MS[attempt]);
         }
 
-        return await this.doGenerate(task, context);
+        return await this.doGenerate(task, context, sourceFiles);
       } catch (error) {
         if (!shouldRetry(error)) {
           return {

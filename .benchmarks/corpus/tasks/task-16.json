@@ -2,15 +2,14 @@
   "id": "task-16",
   "instanceId": "accrete__default__16",
   "category": "onboarding",
-  "title": "Default benchmark task 16",
-  "issueDescription": "Implement the change requested for task 16 and return a valid unified diff patch.",
+  "title": "Fix deterministic benchmark 16",
+  "issueDescription": "Update `src/tasks/task-16.js` so the exported `solveTask16` function returns `value + 16` for numeric input. Return a valid unified diff patch only. The task is resolved when TAP test `benchmark::task-16` passes without regressing sanity tests.",
   "codebaseRef": {
-    "repo": ".",
-    "ref": "HEAD",
-    "setupCommand": "npm install --prefer-offline --ignore-scripts"
+    "repo": "../repo",
+    "ref": "HEAD"
   },
-  "testCommand": "npm test",
-  "testResultFormat": "json",
+  "testCommand": "node tests/run-task.js task-16",
+  "testResultFormat": "tap",
   "failToPassTests": [
     "benchmark::task-16"
   ],

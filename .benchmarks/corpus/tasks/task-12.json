@@ -1,16 +1,15 @@
 {
   "id": "task-12",
   "instanceId": "accrete__default__12",
-  "category": "onboarding",
-  "title": "Default benchmark task 12",
-  "issueDescription": "Implement the change requested for task 12 and return a valid unified diff patch.",
+  "category": "refactoring",
+  "title": "Fix deterministic benchmark 12",
+  "issueDescription": "Update `src/tasks/task-12.js` so the exported `solveTask12` function returns `value + 12` for numeric input. Return a valid unified diff patch only. The task is resolved when TAP test `benchmark::task-12` passes without regressing sanity tests.",
   "codebaseRef": {
-    "repo": ".",
-    "ref": "HEAD",
-    "setupCommand": "npm install --prefer-offline --ignore-scripts"
+    "repo": "../repo",
+    "ref": "HEAD"
   },
-  "testCommand": "npm test",
-  "testResultFormat": "json",
+  "testCommand": "node tests/run-task.js task-12",
+  "testResultFormat": "tap",
   "failToPassTests": [
     "benchmark::task-12"
   ],

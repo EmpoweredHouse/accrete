@@ -1,16 +1,15 @@
 {
   "id": "task-09",
   "instanceId": "accrete__default__09",
-  "category": "bug-fix",
-  "title": "Default benchmark task 09",
-  "issueDescription": "Implement the change requested for task 09 and return a valid unified diff patch.",
+  "category": "feature",
+  "title": "Fix deterministic benchmark 09",
+  "issueDescription": "Update `src/tasks/task-09.js` so the exported `solveTask09` function returns `value + 9` for numeric input. Return a valid unified diff patch only. The task is resolved when TAP test `benchmark::task-09` passes without regressing sanity tests.",
   "codebaseRef": {
-    "repo": ".",
-    "ref": "HEAD",
-    "setupCommand": "npm install --prefer-offline --ignore-scripts"
+    "repo": "../repo",
+    "ref": "HEAD"
   },
-  "testCommand": "npm test",
-  "testResultFormat": "json",
+  "testCommand": "node tests/run-task.js task-09",
+  "testResultFormat": "tap",
   "failToPassTests": [
     "benchmark::task-09"
   ],

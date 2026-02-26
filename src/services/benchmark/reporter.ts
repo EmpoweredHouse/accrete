@@ -10,6 +10,14 @@ function percentage(value: number): string {
 }
 
 export class ReportGenerator {
+  private countStatuses(statuses: string[]): Record<string, number> {
+    const counts: Record<string, number> = {};
+    for (const status of statuses) {
+      counts[status] = (counts[status] ?? 0) + 1;
+    }
+    return counts;
+  }
+
   private formatEta(etaMs?: number): string {
     if (typeof etaMs !== 'number' || etaMs <= 0) {
       return '';
@@ -20,6 +28,13 @@ export class ReportGenerator {
   }
 
   formatRunSummary(run: BenchmarkRun, threshold?: RunThresholdResult, baselineOnly: boolean = false): string {
+    const vanillaStatusCounts = this.countStatuses(run.results.map(result => result.vanilla.status));
+    const accreteStatusCounts = this.countStatuses(run.results.map(result => result.accrete.status));
+    const evaluableComparisons = run.results.filter(result =>
+      !['error', 'inconclusive', 'skipped'].includes(result.vanilla.status) &&
+      !['error', 'inconclusive', 'skipped'].includes(result.accrete.status),
+    ).length;
+
     const lines = [
       `Benchmark Run: ${run.runId}`,
       `  Corpus: ${run.corpusId} (${run.aggregate.totalTasks} tasks)`,
@@ -30,6 +45,9 @@ export class ReportGenerator {
       `  Vanilla Resolve Rate:    ${percentage(run.aggregate.vanillaResolveRate)} (${run.aggregate.vanillaResolved}/${run.aggregate.totalTasks})`,
       `  Accrete Resolve Rate:    ${percentage(run.aggregate.accreteResolveRate)} (${run.aggregate.accreteResolved}/${run.aggregate.totalTasks})`,
       `  Accrete Delta:          ${run.aggregate.accreteDelta >= 0 ? '+' : ''}${run.aggregate.accreteDelta.toFixed(1)} percentage points`,
+      `  Evaluable Comparisons:  ${evaluableComparisons}/${run.aggregate.totalTasks}`,
+      `  Vanilla Non-Evaluable:  error=${vanillaStatusCounts.error ?? 0}, inconclusive=${vanillaStatusCounts.inconclusive ?? 0}, skipped=${vanillaStatusCounts.skipped ?? 0}`,
+      `  Accrete Non-Evaluable:  error=${accreteStatusCounts.error ?? 0}, inconclusive=${accreteStatusCounts.inconclusive ?? 0}, skipped=${accreteStatusCounts.skipped ?? 0}`,
     ];
 
     if (baselineOnly) {

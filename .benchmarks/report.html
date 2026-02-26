@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accrete Benchmark Report</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --orange: #d29922;
+    --purple: #bc8cff;
+    --cyan: #39d2c0;
+    --vanilla-color: #8b949e;
+    --accrete-color: #58a6ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  h1 { font-size: 1.75rem; font-weight: 600; margin-bottom: 0.25rem; }
+  h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: var(--text); }
+  h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.75rem; }
+
+  .header { margin-bottom: 2rem; }
+  .header .subtitle { color: var(--text-muted); font-size: 0.875rem; }
+  .header .run-id { color: var(--text-muted); font-size: 0.75rem; font-family: monospace; }
+
+  .grid { display: grid; gap: 1rem; margin-bottom: 2rem; }
+  .grid-4 { grid-template-columns: repeat(4, 1fr); }
+  .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid-2 { grid-template-columns: repeat(2, 1fr); }
+
+  @media (max-width: 768px) {
+    .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem;
+  }
+
+  .stat-value { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+  .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.25rem; }
+  .stat-detail { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+  .green { color: var(--green); }
+  .red { color: var(--red); }
+  .orange { color: var(--orange); }
+  .accent { color: var(--accent); }
+  .muted { color: var(--text-muted); }
+
+  .badge {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .badge-resolved { background: rgba(63, 185, 80, 0.15); color: var(--green); }
+  .badge-error { background: rgba(248, 81, 73, 0.15); color: var(--red); }
+  .badge-bugfix { background: rgba(248, 81, 73, 0.15); color: var(--red); }
+  .badge-feature { background: rgba(88, 166, 255, 0.15); color: var(--accent); }
+  .badge-refactoring { background: rgba(188, 140, 255, 0.15); color: var(--purple); }
+  .badge-onboarding { background: rgba(57, 210, 192, 0.15); color: var(--cyan); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+  td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(88, 166, 255, 0.04); }
+
+  .bar-container { display: flex; align-items: center; gap: 0.5rem; }
+  .bar-track { flex: 1; height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
+  .bar-fill.vanilla { background: var(--vanilla-color); }
+  .bar-fill.accrete { background: var(--accrete-color); }
+  .bar-value { font-size: 0.75rem; font-family: monospace; min-width: 4rem; text-align: right; }
+
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+  }
+  .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .delta-positive { color: var(--green); }
+  .delta-negative { color: var(--red); }
+  .delta-neutral { color: var(--text-muted); }
+
+  .section { margin-bottom: 2.5rem; }
+
+  .patch-toggle { cursor: pointer; color: var(--accent); font-size: 0.75rem; }
+  .patch-toggle:hover { text-decoration: underline; }
+  .patch-content { display: none; margin-top: 0.5rem; }
+  .patch-content.open { display: block; }
+  .patch-pre {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    font-size: 0.75rem;
+    overflow-x: auto;
+    white-space: pre;
+    line-height: 1.5;
+  }
+  .patch-add { color: var(--green); }
+  .patch-del { color: var(--red); }
+  .patch-hdr { color: var(--purple); }
+
+  .category-chart { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .category-pill {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
+  }
+  .category-count { font-size: 1.25rem; font-weight: 700; }
+  .category-name { font-size: 0.8rem; color: var(--text-muted); }
+
+  .time-comparison { display: flex; gap: 0.35rem; flex-direction: column; }
+  .time-row { display: grid; grid-template-columns: 6rem 1fr 6rem; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
+  .time-label { color: var(--text-muted); font-size: 0.7rem; }
+
+  .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.75rem; text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Accrete Benchmark Report</h1>
+  <div class="subtitle">Vanilla vs Accrete-enhanced code generation comparison</div>
+  <div class="run-id" style="margin-top: 0.5rem;">
+    Run <code>ea393b51</code> &middot; Feb 26, 2026 11:06 UTC &middot; gpt-4o-mini &middot; worktree isolation
+  </div>
+</div>
+
+<div class="section">
+  <h3>Summary</h3>
+  <div class="grid grid-4">
+    <div class="card">
+      <div class="stat-value green">100%</div>
+      <div class="stat-label">Vanilla Resolve Rate</div>
+      <div class="stat-detail">20 / 20 tasks</div>
+    </div>
+    <div class="card">
+      <div class="stat-value accent">100%</div>
+      <div class="stat-label">Accrete Resolve Rate</div>
+      <div class="stat-detail">20 / 20 tasks</div>
+    </div>
+    <div class="card">
+      <div class="stat-value delta-neutral">+0.0pp</div>
+      <div class="stat-label">Accrete Delta</div>
+      <div class="stat-detail">No difference</div>
+    </div>
+    <div class="card">
+      <div class="stat-value">75.0s</div>
+      <div class="stat-label">Total Duration</div>
+      <div class="stat-detail">20 tasks &middot; concurrency 1</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Category Distribution</h3>
+  <div class="category-chart">
+    <div class="category-pill">
+      <span class="category-count" style="color: var(--red);">5</span>
+      <span class="category-name">bug-fix</span>
+    </div>
+    <div class="category-pill">
+      <span class="category-count" style="color: var(--accent);">5</span>
+      <span class="category-name">feature</span>
+    </div>
+    <div class="category-pill">
+      <span class="category-count" style="color: var(--purple);">5</span>
+      <span class="category-name">refactoring</span>
+    </div>
+    <div class="category-pill">
+      <span class="category-count" style="color: var(--cyan);">5</span>
+      <span class="category-name">onboarding</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Generation Time Comparison (ms)</h3>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background: var(--vanilla-color);"></div> Vanilla</div>
+    <div class="legend-item"><div class="legend-dot" style="background: var(--accrete-color);"></div> Accrete</div>
+  </div>
+  <div class="card">
+    <div class="time-comparison" id="time-chart"></div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Aggregate Token Usage</h3>
+  <div class="grid grid-3">
+    <div class="card">
+      <div class="stat-value" style="font-size: 1.5rem;">5,980</div>
+      <div class="stat-label">Vanilla Total Tokens</div>
+      <div class="stat-detail">4,820 prompt + 1,160 completion</div>
+    </div>
+    <div class="card">
+      <div class="stat-value" style="font-size: 1.5rem;">5,981</div>
+      <div class="stat-label">Accrete Total Tokens</div>
+      <div class="stat-detail">4,820 prompt + 1,161 completion</div>
+    </div>
+    <div class="card">
+      <div class="stat-value delta-neutral" style="font-size: 1.5rem;">+1</div>
+      <div class="stat-label">Token Delta</div>
+      <div class="stat-detail">Negligible difference</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Per-Task Results</h3>
+  <div class="card" style="overflow-x: auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Category</th>
+          <th>Vanilla</th>
+          <th>Accrete</th>
+          <th>Vanilla Gen (ms)</th>
+          <th>Accrete Gen (ms)</th>
+          <th>Time Delta</th>
+          <th>Tokens</th>
+          <th>Patch</th>
+        </tr>
+      </thead>
+      <tbody id="task-table"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Test Results</h3>
+  <div class="grid grid-2">
+    <div class="card">
+      <h2 style="font-size: 0.9rem; margin-bottom: 0.75rem;">Fail-to-Pass (target tests)</h2>
+      <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+        <span class="stat-value green" style="font-size: 1.5rem;">40/40</span>
+        <span class="stat-label">tests passed</span>
+      </div>
+      <div class="stat-detail" style="margin-top: 0.5rem;">All target tests pass for both conditions across all 20 tasks</div>
+    </div>
+    <div class="card">
+      <h2 style="font-size: 0.9rem; margin-bottom: 0.75rem;">Pass-to-Pass (regressions)</h2>
+      <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+        <span class="stat-value green" style="font-size: 1.5rem;">0</span>
+        <span class="stat-label">regressions</span>
+      </div>
+      <div class="stat-detail" style="margin-top: 0.5rem;">No regressions detected in any task for either condition</div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>Environment</h3>
+  <div class="card">
+    <table style="max-width: 500px;">
+      <tr><td class="muted">Node.js</td><td>v24.12.0</td></tr>
+      <tr><td class="muted">Platform</td><td>darwin</td></tr>
+      <tr><td class="muted">Accrete</td><td>1.0.0</td></tr>
+      <tr><td class="muted">Isolation</td><td>worktree</td></tr>
+      <tr><td class="muted">Model</td><td>gpt-4o-mini</td></tr>
+      <tr><td class="muted">Temperature</td><td>0</td></tr>
+      <tr><td class="muted">Max Tokens</td><td>4,096</td></tr>
+      <tr><td class="muted">Corpus</td><td>default v1.1.0</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  Generated from benchmark run <code>ea393b51-82db-41b7-a735-0210b853eec0</code><br>
+  Accrete &mdash; Decision Record Management for AI-Assisted Development
+</div>
+
+<script>
+const results = [
+  { id: "task-01", title: "Fix deterministic benchmark 01", category: "bug-fix", vStatus: "resolved", aStatus: "resolved", vTime: 3047.50, aTime: 2259.78, vTokens: 299, aTokens: 299, timeDelta: -787.72, tokenDelta: 0, vPatch: "- return value + 0;\n+ return value + 1;", aPatch: "- return value + 0;\n+ return value + 1;" },
+  { id: "task-02", title: "Fix deterministic benchmark 02", category: "bug-fix", vStatus: "resolved", aStatus: "resolved", vTime: 2083.13, aTime: 2089.19, vTokens: 299, aTokens: 299, timeDelta: 6.06, tokenDelta: 0, vPatch: "- return value + 1;\n+ return value + 2;", aPatch: "- return value + 1;\n+ return value + 2;" },
+  { id: "task-03", title: "Fix deterministic benchmark 03", category: "bug-fix", vStatus: "resolved", aStatus: "resolved", vTime: 1357.28, aTime: 1965.81, vTokens: 299, aTokens: 299, timeDelta: 608.52, tokenDelta: 0, vPatch: "- return value + 2;\n+ return value + 3;", aPatch: "- return value + 2;\n+ return value + 3;" },
+  { id: "task-04", title: "Fix deterministic benchmark 04", category: "bug-fix", vStatus: "resolved", aStatus: "resolved", vTime: 1426.36, aTime: 2163.39, vTokens: 299, aTokens: 299, timeDelta: 737.04, tokenDelta: 0, vPatch: "- return value + 3;\n+ return value + 4;", aPatch: "- return value + 3;\n+ return value + 4;" },
+  { id: "task-05", title: "Fix deterministic benchmark 05", category: "bug-fix", vStatus: "resolved", aStatus: "resolved", vTime: 1363.25, aTime: 2109.07, vTokens: 299, aTokens: 299, timeDelta: 745.82, tokenDelta: 0, vPatch: "- return value + 4;\n+ return value + 5;", aPatch: "- return value + 4;\n+ return value + 5;" },
+  { id: "task-06", title: "Fix deterministic benchmark 06", category: "feature", vStatus: "resolved", aStatus: "resolved", vTime: 2019.41, aTime: 1385.44, vTokens: 299, aTokens: 299, timeDelta: -633.98, tokenDelta: 0, vPatch: "- return value + 5;\n+ return value + 6;", aPatch: "- return value + 5;\n+ return value + 6;" },
+  { id: "task-07", title: "Fix deterministic benchmark 07", category: "feature", vStatus: "resolved", aStatus: "resolved", vTime: 2351.68, aTime: 1942.94, vTokens: 299, aTokens: 299, timeDelta: -408.74, tokenDelta: 0, vPatch: "- return value + 6;\n+ return value + 7;", aPatch: "- return value + 6;\n+ return value + 7;" },
+  { id: "task-08", title: "Fix deterministic benchmark 08", category: "feature", vStatus: "resolved", aStatus: "resolved", vTime: 1309.12, aTime: 1541.52, vTokens: 299, aTokens: 299, timeDelta: 232.40, tokenDelta: 0, vPatch: "- return value + 7;\n+ return value + 8;", aPatch: "- return value + 7;\n+ return value + 8;" },
+  { id: "task-09", title: "Fix deterministic benchmark 09", category: "feature", vStatus: "resolved", aStatus: "resolved", vTime: 1546.29, aTime: 2030.46, vTokens: 299, aTokens: 299, timeDelta: 484.16, tokenDelta: 0, vPatch: "- return value + 8;\n+ return value + 9;", aPatch: "- return value + 8;\n+ return value + 9;" },
+  { id: "task-10", title: "Fix deterministic benchmark 10", category: "feature", vStatus: "resolved", aStatus: "resolved", vTime: 1745.33, aTime: 1676.45, vTokens: 299, aTokens: 300, timeDelta: -68.88, tokenDelta: 1, vPatch: "- return value + 9;\n+ return value + 10;", aPatch: "- return value + 9;\n+ return value + 10;" },
+  { id: "task-11", title: "Fix deterministic benchmark 11", category: "refactoring", vStatus: "resolved", aStatus: "resolved", vTime: 1389.60, aTime: 1682.44, vTokens: 299, aTokens: 299, timeDelta: 292.83, tokenDelta: 0, vPatch: "- return value + 10;\n+ return value + 11;", aPatch: "- return value + 10;\n+ return value + 11;" },
+  { id: "task-12", title: "Fix deterministic benchmark 12", category: "refactoring", vStatus: "resolved", aStatus: "resolved", vTime: 1522.72, aTime: 1366.47, vTokens: 299, aTokens: 299, timeDelta: -156.25, tokenDelta: 0, vPatch: "- return value + 11;\n+ return value + 12;", aPatch: "- return value + 11;\n+ return value + 12;" },
+  { id: "task-13", title: "Fix deterministic benchmark 13", category: "refactoring", vStatus: "resolved", aStatus: "resolved", vTime: 1552.62, aTime: 1572.36, vTokens: 299, aTokens: 299, timeDelta: 19.75, tokenDelta: 0, vPatch: "- return value + 12;\n+ return value + 13;", aPatch: "- return value + 12;\n+ return value + 13;" },
+  { id: "task-14", title: "Fix deterministic benchmark 14", category: "refactoring", vStatus: "resolved", aStatus: "resolved", vTime: 1689.09, aTime: 1669.97, vTokens: 299, aTokens: 299, timeDelta: -19.12, tokenDelta: 0, vPatch: "- return value + 13;\n+ return value + 14;", aPatch: "- return value + 13;\n+ return value + 14;" },
+  { id: "task-15", title: "Fix deterministic benchmark 15", category: "refactoring", vStatus: "resolved", aStatus: "resolved", vTime: 1666.05, aTime: 1455.90, vTokens: 299, aTokens: 299, timeDelta: -210.15, tokenDelta: 0, vPatch: "- return value + 14;\n+ return value + 15;", aPatch: "- return value + 14;\n+ return value + 15;" },
+  { id: "task-16", title: "Fix deterministic benchmark 16", category: "onboarding", vStatus: "resolved", aStatus: "resolved", vTime: 1861.15, aTime: 1533.00, vTokens: 299, aTokens: 299, timeDelta: -328.15, tokenDelta: 0, vPatch: "- return value + 15;\n+ return value + 16;", aPatch: "- return value + 15;\n+ return value + 16;" },
+  { id: "task-17", title: "Fix deterministic benchmark 17", category: "onboarding", vStatus: "resolved", aStatus: "resolved", vTime: 1673.64, aTime: 1617.11, vTokens: 299, aTokens: 299, timeDelta: -56.53, tokenDelta: 0, vPatch: "- return value + 16;\n+ return value + 17;", aPatch: "- return value + 16;\n+ return value + 17;" },
+  { id: "task-18", title: "Fix deterministic benchmark 18", category: "onboarding", vStatus: "resolved", aStatus: "resolved", vTime: 1414.76, aTime: 1606.49, vTokens: 299, aTokens: 299, timeDelta: 191.73, tokenDelta: 0, vPatch: "- return value + 17;\n+ return value + 18;", aPatch: "- return value + 17;\n+ return value + 18;" },
+  { id: "task-19", title: "Fix deterministic benchmark 19", category: "onboarding", vStatus: "resolved", aStatus: "resolved", vTime: 2227.62, aTime: 1916.00, vTokens: 299, aTokens: 299, timeDelta: -311.63, tokenDelta: 0, vPatch: "- return value + 18;\n+ return value + 19;", aPatch: "- return value + 18;\n+ return value + 19;" },
+  { id: "task-20", title: "Fix deterministic benchmark 20", category: "onboarding", vStatus: "resolved", aStatus: "resolved", vTime: 1552.73, aTime: 1562.74, vTokens: 299, aTokens: 299, timeDelta: 10.01, tokenDelta: 0, vPatch: "- return value + 19;\n+ return value + 20;", aPatch: "- return value + 19;\n+ return value + 20;" },
+];
+
+const maxTime = Math.max(...results.flatMap(r => [r.vTime, r.aTime]));
+
+// Time chart
+const chart = document.getElementById('time-chart');
+results.forEach(r => {
+  const vPct = (r.vTime / maxTime * 100).toFixed(1);
+  const aPct = (r.aTime / maxTime * 100).toFixed(1);
+  const deltaClass = r.timeDelta < -50 ? 'delta-positive' : r.timeDelta > 50 ? 'delta-negative' : 'delta-neutral';
+  const deltaSign = r.timeDelta > 0 ? '+' : '';
+
+  chart.innerHTML += `
+    <div style="display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.5rem; align-items: center;">
+      <span style="font-size: 0.7rem; color: var(--text-muted); font-family: monospace;">${r.id}</span>
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 2px;">
+          <div class="bar-track"><div class="bar-fill vanilla" style="width: ${vPct}%"></div></div>
+          <span style="font-size: 0.7rem; font-family: monospace; min-width: 4.5rem; text-align: right; color: var(--vanilla-color);">${r.vTime.toFixed(0)}ms</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <div class="bar-track"><div class="bar-fill accrete" style="width: ${aPct}%"></div></div>
+          <span style="font-size: 0.7rem; font-family: monospace; min-width: 4.5rem; text-align: right; color: var(--accrete-color);">${r.aTime.toFixed(0)}ms</span>
+        </div>
+      </div>
+    </div>`;
+});
+
+// Task table
+const tbody = document.getElementById('task-table');
+const categoryBadge = cat => {
+  const cls = cat === 'bug-fix' ? 'badge-bugfix' : cat === 'feature' ? 'badge-feature' : cat === 'refactoring' ? 'badge-refactoring' : 'badge-onboarding';
+  return `<span class="badge ${cls}">${cat}</span>`;
+};
+const statusBadge = s => `<span class="badge badge-${s}">${s}</span>`;
+
+results.forEach((r, i) => {
+  const deltaClass = r.timeDelta < -50 ? 'delta-positive' : r.timeDelta > 50 ? 'delta-negative' : 'delta-neutral';
+  const deltaSign = r.timeDelta > 0 ? '+' : '';
+
+  tbody.innerHTML += `
+    <tr>
+      <td><strong>${r.id}</strong><br><span class="muted" style="font-size: 0.75rem;">${r.title}</span></td>
+      <td>${categoryBadge(r.category)}</td>
+      <td>${statusBadge(r.vStatus)}</td>
+      <td>${statusBadge(r.aStatus)}</td>
+      <td style="font-family: monospace; font-size: 0.8rem;">${r.vTime.toFixed(0)}</td>
+      <td style="font-family: monospace; font-size: 0.8rem;">${r.aTime.toFixed(0)}</td>
+      <td style="font-family: monospace; font-size: 0.8rem;" class="${deltaClass}">${deltaSign}${r.timeDelta.toFixed(0)}ms</td>
+      <td style="font-family: monospace; font-size: 0.8rem;">${r.vTokens}${r.tokenDelta ? ` <span class="muted">(+${r.tokenDelta})</span>` : ''}</td>
+      <td>
+        <span class="patch-toggle" onclick="togglePatch(${i})">view</span>
+        <div class="patch-content" id="patch-${i}">
+          <div class="patch-pre"><span class="patch-del">${r.vPatch.split('\n')[0]}</span>
+<span class="patch-add">${r.vPatch.split('\n')[1]}</span></div>
+        </div>
+      </td>
+    </tr>`;
+});
+
+function togglePatch(i) {
+  const el = document.getElementById(`patch-${i}`);
+  el.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>

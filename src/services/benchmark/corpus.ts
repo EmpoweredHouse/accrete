@@ -1,5 +1,7 @@
+import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   BENCHMARK_DEFAULT_CORPUS_DIR,
   BenchmarkTaskSchema,
@@ -15,6 +17,34 @@ interface CorpusManifest {
   name: string;
   description?: string;
   version: string;
+}
+
+export interface LoadedCorpus {
+  corpus: TaskCorpus;
+  corpusPath: string;
+  source: 'project' | 'bundled' | 'custom';
+}
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+function resolveBundledDefaultCorpusPath(): string {
+  let current = __dirname;
+
+  for (let depth = 0; depth < 10; depth += 1) {
+    const candidate = join(current, 'templates', 'benchmark', 'default', 'corpus');
+    if (existsSync(join(candidate, 'corpus.json'))) {
+      return candidate;
+    }
+
+    const parent = dirname(current);
+    if (parent === current) {
+      break;
+    }
+    current = parent;
+  }
+
+  throw new Error('Unable to locate bundled default benchmark corpus (templates/benchmark/default/corpus).');
 }
 
 function normalizeCategories(filters?: string[]): TaskCategory[] {
@@ -59,16 +89,24 @@ function deriveMetadata(tasks: BenchmarkTask[]): TaskCorpus['metadata'] {
 export class CorpusLoader {
   constructor(private readonly basePath: string) {}
 
-  resolveCorpusPath(corpusArg?: string): string {
+  resolveCorpusPath(corpusArg?: string): { corpusPath: string; source: LoadedCorpus['source'] } {
     if (!corpusArg || corpusArg === 'default') {
-      return resolve(this.basePath, BENCHMARK_DEFAULT_CORPUS_DIR);
+      const projectDefaultCorpus = resolve(this.basePath, BENCHMARK_DEFAULT_CORPUS_DIR);
+      if (existsSync(join(projectDefaultCorpus, 'corpus.json'))) {
+        return { corpusPath: projectDefaultCorpus, source: 'project' };
+      }
+
+      return {
+        corpusPath: resolveBundledDefaultCorpusPath(),
+        source: 'bundled',
+      };
     }
 
-    return resolve(this.basePath, corpusArg);
+    return { corpusPath: resolve(this.basePath, corpusArg), source: 'custom' };
   }
 
-  async load(corpusArg?: string, categoryFilters?: string[]): Promise<TaskCorpus> {
-    const corpusPath = this.resolveCorpusPath(corpusArg);
+  async loadWithContext(corpusArg?: string, categoryFilters?: string[]): Promise<LoadedCorpus> {
+    const { corpusPath, source } = this.resolveCorpusPath(corpusArg);
     const manifestPath = join(corpusPath, 'corpus.json');
     const tasksDir = join(corpusPath, 'tasks');
 
@@ -100,11 +138,20 @@ export class CorpusLoader {
       metadata: deriveMetadata(filteredTasks),
     };
 
-    return TaskCorpusSchema.parse(corpus);
+    return {
+      corpus: TaskCorpusSchema.parse(corpus),
+      corpusPath,
+      source,
+    };
+  }
+
+  async load(corpusArg?: string, categoryFilters?: string[]): Promise<TaskCorpus> {
+    const loaded = await this.loadWithContext(corpusArg, categoryFilters);
+    return loaded.corpus;
   }
 
   async list(corpusArg?: string, categoryFilters?: string[]): Promise<BenchmarkTask[]> {
-    const corpus = await this.load(corpusArg, categoryFilters);
-    return corpus.tasks;
+    const loaded = await this.loadWithContext(corpusArg, categoryFilters);
+    return loaded.corpus.tasks;
   }
 }

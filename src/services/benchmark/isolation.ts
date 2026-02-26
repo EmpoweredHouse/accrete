@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
-import { mkdir, rm } from 'node:fs/promises';
-import { join } from 'node:path';
+import { cp, mkdir, rm } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 
 const execFileAsync = promisify(execFile);
@@ -9,6 +9,8 @@ export interface WorktreeContext {
   taskId: string;
   basePath: string;
   worktreePath: string;
+  repoPath: string;
+  mode: 'git' | 'snapshot';
 }
 
 export class WorktreeManager {
@@ -22,29 +24,77 @@ export class WorktreeManager {
     await execFileAsync('git', args, { cwd, maxBuffer: 10 * 1024 * 1024 });
   }
 
-  async create(taskId: string, ref: string): Promise<WorktreeContext> {
+  private async isGitRepository(repoPath: string): Promise<boolean> {
+    try {
+      const { stdout } = await execFileAsync('git', ['-C', repoPath, 'rev-parse', '--show-toplevel'], {
+        maxBuffer: 10 * 1024 * 1024,
+      });
+      const topLevel = stdout.trim();
+      if (!topLevel) {
+        return false;
+      }
+
+      return resolve(topLevel) === resolve(repoPath);
+    } catch {
+      return false;
+    }
+  }
+
+  private async createSnapshot(repoPath: string, worktreePath: string): Promise<void> {
+    await cp(repoPath, worktreePath, {
+      recursive: true,
+      dereference: true,
+      force: true,
+    });
+  }
+
+  async create(taskId: string, ref: string, repoPath: string = this.basePath): Promise<WorktreeContext> {
     await mkdir(this.rootDir, { recursive: true });
 
     const sanitizedId = taskId.replace(/[^a-zA-Z0-9_-]/g, '-');
     const worktreePath = join(this.rootDir, `${sanitizedId}-${Date.now()}`);
+    const gitBacked = await this.isGitRepository(repoPath);
+    let mode: WorktreeContext['mode'] = 'snapshot';
 
-    await this.runGit(['worktree', 'add', '--detach', worktreePath, ref]);
+    if (gitBacked) {
+      try {
+        await this.runGit(['-C', repoPath, 'worktree', 'add', '--detach', worktreePath, ref]);
+        mode = 'git';
+      } catch {
+        await this.createSnapshot(repoPath, worktreePath);
+      }
+    } else {
+      await this.createSnapshot(repoPath, worktreePath);
+    }
 
     return {
       taskId,
       basePath: this.basePath,
       worktreePath,
+      repoPath,
+      mode,
     };
   }
 
   async reset(context: WorktreeContext): Promise<void> {
-    await this.runGit(['reset', '--hard', 'HEAD'], context.worktreePath);
-    await this.runGit(['clean', '-fd'], context.worktreePath);
+    if (context.mode === 'git') {
+      await this.runGit(['reset', '--hard', 'HEAD'], context.worktreePath);
+      await this.runGit(['clean', '-fd'], context.worktreePath);
+      return;
+    }
+
+    await rm(context.worktreePath, { recursive: true, force: true });
+    await this.createSnapshot(context.repoPath, context.worktreePath);
   }
 
   async cleanup(context: WorktreeContext): Promise<void> {
+    if (context.mode === 'snapshot') {
+      await rm(context.worktreePath, { recursive: true, force: true });
+      return;
+    }
+
     try {
-      await this.runGit(['worktree', 'remove', '--force', context.worktreePath]);
+      await this.runGit(['-C', context.repoPath, 'worktree', 'remove', '--force', context.worktreePath]);
     } catch {
       // Best effort fallback for stale worktrees.
       await rm(context.worktreePath, { recursive: true, force: true });

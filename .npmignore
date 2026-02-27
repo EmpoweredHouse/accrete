@@ -1,0 +1,33 @@
+# Development and local tooling
+node_modules/
+coverage/
+.vscode/
+.idea/
+
+# Build/test sources not published
+tests/
+specs/
+skills/
+
+# Local project data
+.decisions/
+.kuzu/
+.lancedb/
+.benchmarks/
+
+# Temp and logs
+*.log
+*.tmp
+*.swp
+.DS_Store
+Thumbs.db
+
+# Environment files
+.env*
+
+# Repository metadata
+.git/
+.github/
+
+# Source maps and TS config artifacts
+*.tsbuildinfo

@@ -111,3 +111,35 @@ export function invalidTypeError(invalidType: string): string {
     'Valid types: adr, pdr, sdr'
   );
 }
+
+/**
+ * Format benchmark-specific errors with optional context key/values.
+ */
+export function benchmarkError(
+  message: string,
+  context?: Record<string, string | number | boolean | undefined>,
+): string {
+  if (!context) {
+    return formatError(message);
+  }
+
+  const entries = Object.entries(context)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `${key}=${String(value)}`);
+
+  if (entries.length === 0) {
+    return formatError(message);
+  }
+
+  return formatError(message, `Context: ${entries.join(', ')}`);
+}
+
+/**
+ * Log benchmark errors with compact contextual diagnostics.
+ */
+export function logBenchmarkError(
+  message: string,
+  context?: Record<string, string | number | boolean | undefined>,
+): void {
+  console.error(benchmarkError(message, context));
+}

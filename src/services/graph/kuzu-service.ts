@@ -99,23 +99,29 @@ export class KuzuService implements IKuzuService {
    * T059: Reset singleton instance (for testing or cleanup)
    */
   static resetInstance(rootDir?: string): void {
+    void KuzuService.shutdown(rootDir);
+  }
+
+  /**
+   * T059: Force-close singleton instance(s) and wait for completion.
+   * Useful for short-lived CLI commands that need deterministic native teardown.
+   */
+  static async shutdown(rootDir?: string): Promise<void> {
     if (rootDir) {
       const normalizedPath = rootDir.replace(/\/$/, '');
       const instance = KuzuService.instances.get(normalizedPath);
-      if (instance) {
-        // Remove from map first, then close
-        KuzuService.instances.delete(normalizedPath);
-        // Don't await - just trigger cleanup
-        instance.forceClose().catch(() => {});
+      if (!instance) {
+        return;
       }
-    } else {
-      // Reset all instances - copy to array first to avoid mutation during iteration
-      const instances = Array.from(KuzuService.instances.values());
-      KuzuService.instances.clear();
-      for (const instance of instances) {
-        instance.forceClose().catch(() => {});
-      }
+
+      KuzuService.instances.delete(normalizedPath);
+      await instance.forceClose();
+      return;
     }
+
+    const instances = Array.from(KuzuService.instances.values());
+    KuzuService.instances.clear();
+    await Promise.allSettled(instances.map(instance => instance.forceClose()));
   }
 
   constructor(rootDir: string = process.cwd()) {

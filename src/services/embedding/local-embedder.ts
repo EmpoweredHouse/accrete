@@ -130,4 +130,23 @@ export class LocalEmbedder implements EmbeddingService {
     LocalEmbedder.pipeline = null;
     LocalEmbedder.initPromise = null;
   }
+
+  /**
+   * Best-effort pipeline shutdown for CLI commands that need deterministic teardown.
+   */
+  static async shutdown(): Promise<void> {
+    const currentPipeline = LocalEmbedder.pipeline as
+      | { dispose?: () => Promise<void> | void }
+      | null;
+
+    if (currentPipeline && typeof currentPipeline.dispose === 'function') {
+      try {
+        await currentPipeline.dispose();
+      } catch {
+        // Ignore disposal errors and continue reset
+      }
+    }
+
+    LocalEmbedder.reset();
+  }
 }
